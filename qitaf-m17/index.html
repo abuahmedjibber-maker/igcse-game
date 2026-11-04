@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Engineering the Vision · Module 17 Games</title>
+<meta name="description" content="Module 17 · Engineering the Vision: eight interactive missions and the Final Vision Simulation for civil, mechanical and electrical engineers. Qitaf Higher Institute Training.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="assets/m17.css">
+<style>
+.week{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin:22px 0 10px}
+.mcard{display:flex;flex-direction:column;gap:8px;min-height:210px}
+.mcard .bdg{display:flex;align-items:center;gap:10px}
+.mcard .bdg svg{width:44px;height:44px;flex:none}
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+@media (max-width:760px){.weeks{grid-template-columns:1fr}}
+.weeks .hubgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:460px){.weeks .hubgrid{grid-template-columns:1fr}}
+.mcard.final{grid-column:1/-1;background:linear-gradient(135deg,#3a2f12,var(--ink2) 55%);border-color:rgba(227,185,90,.45);min-height:0}
+.status{font-size:13px}
+.status.ok{color:var(--good)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hud"><div class="in"><div class="brand"><b>ENGINEERING THE VISION</b><span>Module 17 · Qitaf Higher Institute Training</span></div><div class="sp"></div><span class="chip" id="who" hidden></span></div></header>
+<main class="wrap">
+  <section class="hero" style="grid-template-columns:1.4fr 1fr">
+    <div class="stack">
+      <div class="ar">البرنامج التدريبي في اللغة الإنجليزية</div>
+      <div class="eyebrow">Module 17 · Extension month · Professional Qualification Programme</div>
+      <h1>Engineering the <em>Vision</em></h1>
+      <p class="lead">Advanced communication skills for Saudi engineers in the Vision 2030 era. Eight live missions on Project WAHAT, then the Final Vision Simulation. Earn all eight badges with 70% or more to become a <b>Vision Communicator</b>.</p>
+      <p class="small muted" style="margin:0">For civil, electrical and mechanical engineers. Choose your discipline once; every mission adapts to it.</p>
+    </div>
+    <div class="panel stack">
+      <div class="eyebrow">Your progress on this device</div>
+      <div class="kpis">
+        <div class="tile"><div class="big" id="kB">0/8</div><p>badges earned</p></div>
+        <div class="tile"><div class="big" id="kP">0</div><p>total points</p></div>
+        <div class="tile"><div class="big" id="kA">–</div><p>average score</p></div>
+      </div>
+      <div class="prog"><i id="pg" style="width:0%"></i></div>
+      <p class="small" id="vc" style="margin:0;color:var(--mint)"></p>
+    </div>
+  </section>
+  <div id="grid"></div>
+  <div id="share"></div>
+  <footer><span>Qitaf Higher Institute Training · Professional Qualification Programme for the Engineering Sector</span><span>Module 17 · Engineering the Vision</span></footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+const MISSIONS=[
+ {n:"01",wk:"Week 1 · Represent",t:"Vision 2030 Fluency",d:"Link your project to national goals; brief foreign visitors.",b:"Vision Ambassador",href:"mission01/",total:8},
+ {n:"02",wk:"Week 1 · Represent",t:"Global Teams",d:"Cross-cultural communication on a 20-nationality site.",b:"Global Bridge-Builder",href:"mission02/"},
+ {n:"03",wk:"Week 2 · Collaborate",t:"Hybrid & Digital",d:"Online meetings, chat, CDE and BIM talk.",b:"Digital Collaborator",href:"mission03/"},
+ {n:"04",wk:"Week 2 · Collaborate",t:"AI-Powered Communication",d:"Prompting, verifying and using AI responsibly.",b:"AI Co-Pilot",href:"mission04/"},
+ {n:"05",wk:"Week 3 · Influence",t:"Negotiation & Persuasion",d:"Extensions of time, prices and local content.",b:"Deal Maker",href:"mission05/"},
+ {n:"06",wk:"Week 3 · Influence",t:"Public & Crisis",d:"Residents, media and the first 60 minutes.",b:"Public Voice",href:"mission06/"},
+ {n:"07",wk:"Week 4 · Lead",t:"Leadership & Conflict",d:"Feedback, mediation and a speak-up culture.",b:"Team Leader",href:"mission07/"},
+ {n:"08",wk:"Week 4 · Lead",t:"Pitch & Personal Brand",d:"Innovation pitches, LinkedIn and networking.",b:"Innovation Pitcher",href:"mission08/"}
+];
+function rd(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const prof=rd("qitaf-m17-profile")||rd("qitaf-m17-mission01-v1");
+if(prof&&prof.name){const w=document.getElementById("who");w.hidden=false;w.textContent=prof.name+(prof.disc?" · "+({civil:"Civil",elec:"Electrical",mech:"Mechanical"}[prof.disc]):"")}
+function stat(m){const s=rd("qitaf-m17-mission"+m.n+"-v1");if(!s||!s.res)return {done:0,pts:0,pct:null,badge:false,started:false};
+  const rs=Object.values(s.res).filter(r=>r.done);const pts=rs.reduce((a,r)=>a+r.score,0),mx=rs.reduce((a,r)=>a+r.max,0);
+  const badge=m.total?rs.length>=m.total:!!(s.final&&s.final.done);
+  return {done:rs.length,pts,pct:mx?Math.round(pts/mx*100):null,badge,started:rs.length>0}}
+function badge(on,n){return `<svg viewBox="0 0 150 150" aria-hidden="true" style="opacity:${on?1:.3};filter:${on?"none":"grayscale(1)"}"><g transform="translate(75 75)"><rect x="-52" y="-52" width="104" height="104" fill="#0F392E" stroke="#E3B95A" stroke-width="5" transform="rotate(45)"/><rect x="-52" y="-52" width="104" height="104" fill="none" stroke="#E3B95A" stroke-width="5"/><circle r="40" fill="#0B2C23" stroke="#F2D592" stroke-width="3"/><text y="14" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="38" fill="#F2D592">${n}</text></g></svg>`}
+let html="",lastWk="",nb=0,tp=0,pcts=[];
+MISSIONS.forEach(m=>{const s=stat(m);if(s.badge)nb++;tp+=s.pts;if(s.badge&&s.pct!=null)pcts.push(s.pct);
+  if(m.wk!==lastWk){if(lastWk)html+="</div></div>";html+=`<div><div class="week">${m.wk}</div><div class="hubgrid">`;lastWk=m.wk}
+  html+=`<a class="st mcard" href="${m.href}"><div class="row" style="justify-content:space-between"><span class="num">MISSION ${m.n}</span>${s.pct!=null?`<span class="tag">${s.pct}%</span>`:""}</div>
+    <h3>${m.t}</h3><p>${m.d}</p>
+    <div class="bdg">${badge(s.badge,m.n)}<div><div class="small" style="color:var(--gold2);font-weight:700">${m.b}</div><div class="status ${s.badge?"ok":""}">${s.badge?"Badge earned":s.started?s.done+" stations done · continue →":"Start mission →"}</div></div></div></a>`});
+html+="</div></div>";html='<div class="weeks">'+html+"</div>";
+const fs=rd("qitaf-m17-mission09-v1");const fdone=!!(fs&&fs.final&&fs.final.done);
+html+=`<div class="week">Final day</div><div class="hubgrid"><a class="st mcard final" href="final/"><div class="row" style="justify-content:space-between"><span class="num">CAPSTONE</span><span class="tag">4 live stations</span></div><h3>The Vision Simulation: Day 600 on WAHAT</h3><p>Investor briefing, hybrid crisis meeting, supplier negotiation and the leader's conversation, assessed on the six-criterion rubric.</p><div class="status ${fdone?"ok":""}">${fdone?"Simulation complete":"Enter the simulation →"}</div></a></div>`;
+document.getElementById("grid").innerHTML=html;
+document.getElementById("kB").textContent=nb+"/8";document.getElementById("kP").textContent=tp;
+const avg=pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):null;document.getElementById("kA").textContent=avg==null?"–":avg+"%";
+document.getElementById("pg").style.width=(nb/8*100)+"%";
+document.getElementById("vc").innerHTML=nb===8&&avg>=70?'<b style="color:var(--good)">Vision Communicator: all eight badges earned with '+avg+'%.</b>':'Vision Communicator certificate: all 8 mission badges + an overall score of 70% or more.';
+let top=true;try{top=window.self===window.top}catch(e){top=false}
+if(top&&/^https?:/.test(location.protocol)){const url=location.href.split("#")[0];
+  document.getElementById("share").innerHTML=`<div class="panel" style="margin-top:22px"><div class="row" style="align-items:flex-start;gap:20px"><div id="qrbox" class="qr"></div><div class="stack" style="flex:1;min-width:220px;gap:8px"><div class="eyebrow">For the trainer</div><h3>One link for the whole module</h3><p class="muted" style="margin:0">Students scan this once and open any mission from here. Progress is saved on each student's own device.</p><p class="mono small" style="margin:0;word-break:break-all;color:var(--gold2)">${esc(url)}</p></div></div></div>`;
+  try{new QRCode(document.getElementById("qrbox"),{text:url,width:150,height:150,colorDark:"#071F19",colorLight:"#ffffff"})}catch(e){}}
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,6 @@ Designed by Mr. Jibber Ahmed Mohammed - B.Ed, M.A, TKT and TESOL certified.
 
 ## Qitaf Higher Institute Training · Module 17 · Engineering the Vision
 
-Interactive games for civil, mechanical and electrical engineers.
+Interactive games for civil, mechanical and electrical engineers: eight missions and the Final Vision Simulation.
 
-- Mission 01 · Vision Ambassador: https://abuahmedjibber-maker.github.io/igcse-game/qitaf-m17/mission01/
+- All missions (start here): https://abuahmedjibber-maker.github.io/igcse-game/qitaf-m17/

@@ -114,7 +114,7 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
 .st .foot{display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .stars{color:var(--gold);letter-spacing:2px;font-size:15px}
 .stars .off{color:#3B5F53}
-.st.boss{grid-column:span 2;background:linear-gradient(135deg,#3a2f12,var(--ink2) 55%);border-color:rgba(227,185,90,.45)}
+.st.boss{grid-column:1/-1;min-height:0;background:linear-gradient(135deg,#3a2f12,var(--ink2) 55%);border-color:rgba(227,185,90,.45)}
 @media (max-width:460px){.st.boss{grid-column:auto}}
 .lock{font-size:12px;color:var(--dim)}
 .tag{font-size:11.5px;font-family:var(--f-mono);letter-spacing:.06em;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--gold2)}
@@ -272,7 +272,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line2);font-s
 
 <header class="hud" id="hud">
   <div class="in">
-    <div class="brand"><b>ENGINEERING THE VISION</b><span>Module 17 · Mission 01 · Qitaf Higher Institute Training</span></div>
+    <div class="brand"><b>ENGINEERING THE VISION</b><span>Module 17 · Mission 01 · <a href="../" style="color:var(--gold2)">All missions</a></span></div>
     <div class="sp"></div>
     <span class="chip" id="hudName" hidden></span>
     <span class="chip">Points <span class="mono" id="hudPts">0</span></span>
@@ -522,9 +522,10 @@ const KEEP = [
    ========================================================= */
 const KEY="qitaf-m17-mission01-v1";
 let S = load() || fresh();
+try{const pf=JSON.parse(localStorage.getItem("qitaf-m17-profile")||"null");if(pf&&!S.name){S.name=pf.name||"";S.disc=pf.disc||"";S.timer=pf.timer!==false;S.sound=pf.sound!==false}}catch(e){}
 function fresh(){return {name:"",disc:"",timer:true,sound:true,res:{},mist:[],hist:[],started:Date.now(),unlockAll:false}}
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(S.name&&S.disc)localStorage.setItem("qitaf-m17-profile",JSON.stringify({name:S.name,disc:S.disc,timer:S.timer,sound:S.sound}))}catch(e){}}
 
 const $=(s,r=document)=>r.querySelector(s);
 const app=$("#app");
@@ -1119,7 +1120,7 @@ function renderDebrief(){
       </div>
     </div>
     <div class="panel" style="margin-top:16px" id="certP"><div class="infohead"><h3>Your certificate</h3>${cert?"":'<span class="small muted">Locked</span>'}</div><div id="certBox"></div></div>
-    <div class="row" style="margin-top:18px"><button class="btn ghost" id="back">Back to the mission map</button></div>
+    <div class="row" style="margin-top:18px"><button class="btn ghost" id="back">Back to the mission map</button><a class="btn gold" href="../mission02/" style="text-decoration:none">Next: Mission 02 · Global Teams →</a></div>
     ${foot()}
   </section>`);
   app.appendChild(el);
