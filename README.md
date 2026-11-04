@@ -5,3 +5,9 @@ An interactive English game for Cambridge IGCSE English as a Second Language (05
 Play it here: https://abuahmedjibber-maker.github.io/igcse-game/
 
 Designed by Mr. Jibber Ahmed Mohammed - B.Ed, M.A, TKT and TESOL certified.
+
+## Qitaf Higher Institute Training · Module 17 · Engineering the Vision
+
+Interactive games for civil, mechanical and electrical engineers.
+
+- Mission 01 · Vision Ambassador: https://abuahmedjibber-maker.github.io/igcse-game/qitaf-m17/mission01/

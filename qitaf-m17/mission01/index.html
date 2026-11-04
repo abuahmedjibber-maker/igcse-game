@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Vision Ambassador · Mission 01</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Module 17 · Engineering the Vision · Mission 01 interactive game for civil, mechanical and electrical engineers. Qitaf Higher Institute Training.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a "site control room" in Vision green and gold. Mission map of 8 stations; each station = infographic briefing, then a game. Single deliberate dark theme. */
+:root{
+  --ink:#071F19; --ink2:#0B2C23; --panel:#0F392E; --panel2:#15493B; --raise:#1B5847;
+  --line:rgba(227,185,90,.20); --line2:rgba(220,235,228,.12);
+  --gold:#E3B95A; --gold2:#F2D592; --mint:#DCEBE4; --text:#EAF3EE; --muted:#9DBDB0; --dim:#6E9486;
+  --good:#5BD39A; --goodbg:rgba(91,211,154,.14); --bad:#F2846F; --badbg:rgba(242,132,111,.14);
+  --sky:#7CC6E8; --civil:#E3B95A; --elec:#7CC6E8; --mech:#F2846F;
+  --f-display:"Cairo","Segoe UI",Tahoma,sans-serif;
+  --f-body:"Tajawal","Segoe UI",Tahoma,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:14px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--ink);color:var(--text);font-family:var(--f-body);font-size:16.5px;line-height:1.55;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(227,185,90,.13), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(124,198,232,.06), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E3B95A' stroke-opacity='.07'%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Crect x='17' y='17' width='30' height='30'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(7,31,25,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hud .in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.brand b{font-family:var(--f-display);font-size:15px;letter-spacing:.02em}
+.brand span{font-size:12px;color:var(--muted)}
+.hud .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;background:var(--ink2);white-space:nowrap}
+.chip .mono{color:var(--gold2);font-weight:700}
+.iconbtn{background:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.iconbtn:hover{border-color:var(--gold)}
+
+/* Generic */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid transparent;padding:12px 20px;font-weight:700;font-family:var(--f-display);font-size:16px;transition:transform .12s, background .2s, border-color .2s}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);color:#1E1606}
+.btn.gold:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.panel{background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line2);border-radius:var(--r);padding:22px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.scroll-x{overflow-x:auto}
+.fade-in{animation:fi .35s ease both}
+@keyframes fi{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Home */
+.hero{padding-block:34px 10px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(34px,6vw,60px);font-weight:900;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .ar{font-family:var(--f-body);font-weight:700;color:var(--gold2);font-size:15px;direction:rtl}
+.lead{font-size:18px;color:var(--mint);max-width:60ch}
+.scenario{border-left:3px solid var(--gold);padding:12px 16px;background:rgba(227,185,90,.06);border-radius:0 12px 12px 0;font-size:15.5px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;letter-spacing:.04em}
+.field input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text);font:inherit;font-size:17px}
+.field input:focus{border-color:var(--gold);outline:none}
+.disc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.disc{grid-template-columns:1fr}}
+.disc button{background:var(--ink);border:1.5px solid var(--line2);border-radius:12px;padding:12px;text-align:left;display:flex;gap:10px;align-items:center;min-width:0}
+.disc button[aria-pressed="true"]{border-color:var(--gold);background:rgba(227,185,90,.08)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:14px;color:#10241D}
+.disc b{display:block;font-family:var(--f-display);font-size:15px}
+.disc span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+.toggles{display:flex;gap:16px;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mint)}
+.tog input{accent-color:var(--gold);width:18px;height:18px}
+
+/* Mission map */
+.maphead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding-block:26px 14px}
+.maphead h2{font-size:clamp(26px,4vw,38px)}
+.prog{height:10px;border-radius:99px;background:var(--ink2);border:1px solid var(--line2);overflow:hidden;min-width:220px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .5s}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+@media (max-width:900px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.stations{grid-template-columns:1fr}}
+.st{position:relative;text-align:left;background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;min-height:178px;transition:border-color .2s, transform .2s}
+.st:hover:not([disabled]){border-color:var(--gold);transform:translateY(-2px)}
+.st[disabled]{opacity:.5;cursor:not-allowed}
+.st .num{font-family:var(--f-mono);font-size:12px;color:var(--gold);letter-spacing:.1em}
+.st h3{font-size:18px}
+.st p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.4;flex:1}
+.st .foot{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.stars{color:var(--gold);letter-spacing:2px;font-size:15px}
+.stars .off{color:#3B5F53}
+.st.boss{grid-column:span 2;background:linear-gradient(135deg,#3a2f12,var(--ink2) 55%);border-color:rgba(227,185,90,.45)}
+@media (max-width:460px){.st.boss{grid-column:auto}}
+.lock{font-size:12px;color:var(--dim)}
+.tag{font-size:11.5px;font-family:var(--f-mono);letter-spacing:.06em;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--gold2)}
+
+/* Station */
+.sthead{padding-block:22px 10px;display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.sthead h2{font-size:clamp(24px,4vw,36px)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:12px;font-family:var(--f-mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--dim)}
+.steps span.on{border-color:var(--gold);color:var(--gold)}
+.steps span.done{color:var(--good);border-color:rgba(91,211,154,.4)}
+.infohead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+.infohead h3{font-size:22px}
+.src{font-size:12px;color:var(--dim);margin-top:12px}
+
+/* Number tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:14px;min-width:0}
+.tile .big{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,4.4vw,40px);color:var(--gold);line-height:1}
+.tile p{margin:6px 0 0;font-size:13.5px;color:var(--mint);line-height:1.35}
+.tile small{display:block;color:var(--dim);font-size:11.5px;margin-top:6px}
+.tiles.alt .big{color:var(--sky)}
+
+/* Pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.pillars{grid-template-columns:1fr}}
+.pil{border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:var(--ink);display:flex;flex-direction:column}
+.pil .cap{padding:12px 14px;font-family:var(--f-display);font-weight:800;font-size:17px;color:#10241D}
+.pil .body{padding:12px 14px;font-size:14px;color:var(--mint);display:flex;flex-direction:column;gap:8px}
+.pil .body b{color:var(--gold2);font-weight:700}
+.vrp{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vrp span{font-size:13px;border:1px dashed var(--line);border-radius:99px;padding:4px 10px;color:var(--mint)}
+
+/* Game: MCQ */
+.qcard{background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--line2);border-radius:var(--r);padding:22px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.qbar{flex:1;min-width:120px;height:6px;background:var(--ink);border-radius:9px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.timer{font-family:var(--f-mono);font-size:14px;color:var(--gold2);min-width:44px;text-align:right}
+.timer.low{color:var(--bad)}
+.ctx{font-size:14px;color:var(--muted);margin-bottom:6px}
+.q{font-family:var(--f-display);font-size:clamp(19px,2.6vw,23px);font-weight:700;margin-bottom:16px;line-height:1.3}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--ink);border:1.5px solid var(--line2);border-radius:12px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.4;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:var(--gold)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);color:var(--gold)}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:12px;padding:13px 15px;font-size:15px;line-height:1.5}
+.fb.ok{background:var(--goodbg);border:1px solid rgba(91,211,154,.35)}
+.fb.no{background:var(--badbg);border:1px solid rgba(242,132,111,.35)}
+.fb b{font-family:var(--f-display)}
+.next{margin-top:16px;display:flex;justify-content:flex-end}
+
+/* Sort / match */
+.pool{display:flex;flex-wrap:wrap;gap:9px;min-height:54px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:rgba(7,31,25,.5)}
+.card{background:var(--raise);border:1.5px solid var(--line2);border-radius:10px;padding:9px 12px;font-size:14.5px;line-height:1.3;text-align:left;max-width:100%;user-select:none;touch-action:manipulation}
+.card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,185,90,.25)}
+.card.ok{border-color:var(--good);background:var(--goodbg);cursor:default}
+.card.miss{border-color:var(--bad);background:var(--badbg);cursor:default}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:760px){.bins{grid-template-columns:1fr}}
+.bin{border:1.5px solid var(--line2);border-radius:12px;background:var(--ink);padding:0;display:flex;flex-direction:column;text-align:left;min-height:130px;min-width:0}
+.bin .bh{padding:10px 12px;font-family:var(--f-display);font-weight:800;font-size:16px;color:#10241D;border-radius:10px 10px 0 0}
+.bin .bb{padding:10px;display:flex;flex-wrap:wrap;gap:6px}
+.bin.hot{border-color:var(--gold)}
+.bin .bb .card{font-size:13px;padding:6px 9px}
+.hint{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+@media (max-width:640px){.match{grid-template-columns:1fr}}
+.match .col{display:flex;flex-direction:column;gap:9px}
+.match .card{width:100%}
+.match .card .lab{display:block;font-family:var(--f-display);font-weight:800;font-size:15.5px}
+.pairnum{font-family:var(--f-mono);font-size:12px;color:var(--good);float:right;margin-left:8px}
+
+/* Memory */
+.mem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+@media (max-width:820px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:480px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mc{aspect-ratio:3/3.3;max-width:100%;perspective:800px;background:none;border:0;padding:0}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mc.flip .in{transform:rotateY(180deg)}
+.mc .fr,.mc .bk{position:absolute;inset:0;border-radius:11px;backface-visibility:hidden;display:grid;place-items:center;padding:8px;text-align:center}
+.mc .fr{background:var(--panel2);border:1px solid var(--line);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect x='9' y='9' width='22' height='22' transform='rotate(45 20 20)' fill='none' stroke='%23E3B95A' stroke-opacity='.35'/%3E%3C/svg%3E");background-position:center;background-repeat:no-repeat;font-family:var(--f-mono);color:var(--gold);font-size:11px;align-content:end}
+.mc .bk{transform:rotateY(180deg);background:var(--mint);color:#10241D;font-size:12.5px;line-height:1.25;border:2px solid var(--gold)}
+.mc .bk.term{font-family:var(--f-display);font-weight:800;font-size:14px;background:var(--gold2)}
+.mc.done .bk{background:#BDEBD2;border-color:var(--good)}
+@media (max-width:480px){.mc .bk{font-size:11px}.mc .bk.term{font-size:12.5px}}
+
+/* Bridge */
+.bridgeslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:820px){.bridgeslots{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.bridgeslots{grid-template-columns:1fr}}
+.slot{min-height:120px;border:1.5px dashed var(--line);border-radius:12px;background:var(--ink);padding:0;text-align:left;display:flex;flex-direction:column;min-width:0}
+.slot .sh{padding:8px 11px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--gold);border-bottom:1px solid var(--line2)}
+.slot .sb{padding:10px 11px;font-size:14.5px;line-height:1.35;color:var(--mint)}
+.slot.filled{border-style:solid;border-color:var(--gold)}
+.slot.ok{border-color:var(--good);background:var(--goodbg)}
+.slot.miss{border-color:var(--bad);background:var(--badbg)}
+.script{font-size:17px;line-height:1.6;background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mint)}
+.script mark{background:none;color:var(--gold2);font-weight:700}
+
+/* Boss */
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.stage{grid-template-columns:1fr}}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto;padding-right:4px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg .bub{background:var(--ink);border:1px solid var(--line2);border-radius:4px 14px 14px 14px;padding:10px 13px;font-size:15px;min-width:0}
+.msg .who{font-size:12px;font-family:var(--f-mono);color:var(--gold);display:block;margin-bottom:2px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{border-radius:14px 4px 14px 14px;background:rgba(227,185,90,.1);border-color:var(--line)}
+.msg.coach .bub{background:transparent;border-style:dashed;color:var(--muted);font-size:14px}
+.meter{margin-bottom:12px}
+.meter .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.meter .bar{height:12px;background:var(--ink);border-radius:9px;overflow:hidden;border:1px solid var(--line2)}
+.meter .bar i{display:block;height:100%;transition:width .5s}
+.clock{font-family:var(--f-mono);font-size:34px;font-weight:700;color:var(--gold2);line-height:1}
+.crit{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px;font-size:14.5px}
+.crit li{display:flex;gap:9px;align-items:flex-start}
+.crit .dot{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;margin-top:2px}
+.crit li.y .dot{background:var(--good);border-color:var(--good);color:#06301F}
+.crit li.n .dot{background:var(--bad);border-color:var(--bad);color:#3A0D06}
+
+/* Debrief */
+.ring{width:170px;height:170px;flex:none}
+.badge{width:150px;height:150px;flex:none}
+.keep{counter-reset:k;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.keep li{counter-increment:k;display:flex;gap:12px;align-items:flex-start;font-size:15.5px}
+.keep li::before{content:counter(k);flex:none;width:28px;height:28px;border-radius:8px;background:var(--gold);color:#1E1606;font-family:var(--f-display);font-weight:800;display:grid;place-items:center}
+.brk{display:flex;flex-direction:column;gap:8px}
+.brk .r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 52px;gap:10px;align-items:center;font-size:14px}
+.brk .b{height:10px;background:var(--ink);border-radius:9px;overflow:hidden}
+.brk .b i{display:block;height:100%;background:var(--gold)}
+.review{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.review .it{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--ink)}
+.review .it .y{color:var(--bad)}
+.review .it .c{color:var(--good)}
+.certimg{width:100%;max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#1E1606;padding:10px 18px;border-radius:99px;font-weight:700;z-index:50;font-family:var(--f-display);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+.pop{position:fixed;z-index:45;font-family:var(--f-display);font-weight:900;color:var(--gold2);pointer-events:none;animation:up 1s ease forwards;font-size:20px}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.qr{background:#fff;padding:10px;border-radius:10px;display:inline-block}
+table.t{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+table.t th,table.t td{border-bottom:1px solid var(--line2);padding:9px 10px;text-align:left;vertical-align:top}
+table.t th{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.weak{color:#F6B3A6}.strong{color:#A9EBC8}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+
+<header class="hud" id="hud">
+  <div class="in">
+    <div class="brand"><b>ENGINEERING THE VISION</b><span>Module 17 · Mission 01 · Qitaf Higher Institute Training</span></div>
+    <div class="sp"></div>
+    <span class="chip" id="hudName" hidden></span>
+    <span class="chip">Points <span class="mono" id="hudPts">0</span></span>
+    <span class="chip">Stations <span class="mono" id="hudSt">0/8</span></span>
+    <button class="iconbtn" id="sndBtn" aria-pressed="true" title="Sound on or off">Sound: on</button>
+    <button class="iconbtn" id="mapBtn" hidden>Mission map</button>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<canvas id="confetti"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+(function(){
+"use strict";
+/* =========================================================
+   DATA
+   ========================================================= */
+const DISC = {
+  civil:{label:"Civil",who:"Eng. Faisal Al-Otaibi",ini:"FO",role:"Package Manager: structures and metro interchange",col:"var(--civil)",asset:"the metro interchange"},
+  elec:{label:"Electrical",who:"Eng. Noura Al-Qahtani",ini:"NQ",role:"Substation, smart grid and solar canopies",col:"var(--elec)",asset:"the 132/13.8 kV substation"},
+  mech:{label:"Mechanical",who:"Eng. Abdullah Al-Harbi",ini:"AH",role:"District cooling plant and HVAC",col:"var(--mech)",asset:"the district cooling plant"}
+};
+
+const STATIONS = [
+  {id:"s1",n:"01",title:"Vision in Numbers",blurb:"Read the infographic, then recall the figures every engineer must quote accurately.",skill:"Accuracy"},
+  {id:"s2",n:"02",title:"Three Pillars Sort",blurb:"Sort projects and targets into the three pillars, then pick the right Vision Realization Program.",skill:"Strategy"},
+  {id:"s3",n:"03",title:"Giga-Project Radar",blurb:"Match each giga-project to its 2026 scope, then spot the outdated claims.",skill:"Current facts"},
+  {id:"s4",n:"04",title:"Term Lab",blurb:"Memory match for the nine Vision terms, then use them in real site sentences.",skill:"Vocabulary"},
+  {id:"s5",n:"05",title:"Vision Bridge Builder",blurb:"Assemble What · How big · Who benefits · Vision link for all three disciplines.",skill:"Framework"},
+  {id:"s6",n:"06",title:"Language Clinic",blurb:"Turn vague pride into credible precision. Hedging, targets and trends.",skill:"Precision"},
+  {id:"s7",n:"07",title:"Tough Questions · ABC",blurb:"Identify the question type, then answer with Acknowledge, Bridge, Communicate.",skill:"Composure"},
+  {id:"s8",n:"08",title:"Boss Level: The Delegation Visit",blurb:"10:05, site office. The Project Director is stuck in traffic. You have three minutes with the investors.",skill:"Performance",boss:true}
+];
+
+/* ---------- Station 1 ---------- */
+const S1_Q = [
+  {q:"In 2025 annual reporting, what share of Vision 2030 KPIs were met or exceeded?",o:["93%","63%","100%"],a:0,why:"93% of Vision 2030 KPIs were met or exceeded (2025 annual reporting). Quote it with the year and the source."},
+  {q:"Saudi unemployment is now about…",o:["7%, a 2030 target reached early","12%, the same as before 2016","20%"],a:0,why:"About 7%, down from above 12% before 2016. The 2030 target was reached early."},
+  {q:"Women's workforce participation in 2026 is about…",o:["35%, up from about 21% a decade earlier","21%, unchanged since 2016","60%"],a:0,why:"About 35% in 2026, up from about 21% a decade earlier."},
+  {q:"How many visits are expected at World Expo 2030 Riyadh?",o:["40 million+","4 million","400 million"],a:0,why:"40M+ visits are expected between 1 October 2030 and 31 March 2031 (BIE)."},
+  {q:"How much renewable capacity is planned by 2030?",o:["130 GW, for 50% of electricity","13 GW, for 5% of electricity","1,300 GW, for 100% of electricity"],a:0,why:"130 GW is planned so that renewables supply 50% of electricity."},
+  {q:"The FIFA World Cup 2034 bid plan includes…",o:["15 stadium venues, 11 of them new","8 stadiums, all existing","30 stadiums, 25 of them new"],a:0,why:"15 venues, 11 new. King Salman Stadium hosts the final."},
+  {q:"Since July 2024, private firms with 5 or more engineers must meet a Saudization quota of…",o:["25% for engineering roles","10% for engineering roles","75% for engineering roles"],a:0,why:"25% (HRSD). Frame it positively: the JV is developing Saudi engineers into leadership roles."},
+  {q:"According to FMI / Autodesk, what share of construction rework is caused by poor project data and miscommunication?",o:["48%","8%","88%"],a:0,why:"48%. Communication is a core engineering competence, not a soft extra."},
+  {q:"The Kingdom's net zero target year is…",o:["2060","2030","2045"],a:0,why:"2060, under the Saudi Green Initiative long-term commitment."},
+  {q:"Which is the professional way to quote a figure to a visitor?",o:["With number, unit, year and source, or not at all","Round it up so it sounds more impressive","Use the figure from the original launch brochure"],a:0,why:"Number + unit + year + source. Old marketing numbers damage your credibility."}
+];
+
+/* ---------- Station 2 ---------- */
+const PILLARS = [
+  {id:"soc",label:"A Vibrant Society",sub:"Quality of life",col:"#E3B95A"},
+  {id:"eco",label:"A Thriving Economy",sub:"Diversification",col:"#7CC6E8"},
+  {id:"nat",label:"An Ambitious Nation",sub:"Effective government",col:"#A9EBC8"}
+];
+const S2_CARDS = [
+  {t:"Metro lines",b:"soc"},{t:"Housing communities",b:"soc"},{t:"Stadiums and sport venues",b:"soc"},{t:"Heritage districts",b:"soc"},
+  {t:"Target: 70% Saudi home ownership",b:"soc"},{t:"Target: 150 million tourism visits a year",b:"soc"},
+  {t:"Solar and wind plants",b:"eco"},{t:"Factories and local industry",b:"eco"},{t:"Ports and logistics hubs",b:"eco"},{t:"Data centres",b:"eco"},
+  {t:"Target: 50% of electricity from renewables",b:"eco"},{t:"Result: unemployment at 7%",b:"eco"},
+  {t:"Digital permitting",b:"nat"},{t:"Smart-city services",b:"nat"},{t:"Efficient public spending",b:"nat"},{t:"Absher: about 28.7 million users",b:"nat"}
+];
+const S2_Q = [
+  {ctx:"Vision Realization Programs (VRPs)",q:"WAHAT includes new homes for Saudi families. Which VRP fits best?",o:["Housing Program","PIF Program","NIDLP"],a:0,why:"The Housing Program drives the 70% home-ownership target."},
+  {ctx:"Vision Realization Programs (VRPs)",q:"WAHAT's parks, metro access and public spaces mainly support…",o:["The Quality of Life Program","The Human Capability Development Program","The National Transformation Program"],a:0,why:"Transport, parks, culture and sport are Quality of Life."},
+  {ctx:"Vision Realization Programs (VRPs)",q:"A new factory making chiller components in the Kingdom supports…",o:["NIDLP (industry and logistics)","The Housing Program","The Quality of Life Program"],a:0,why:"NIDLP is the National Industrial Development and Logistics Program."},
+  {ctx:"Vision Realization Programs (VRPs)",q:"The JV's programme to develop young Saudi engineers into leaders supports…",o:["The Human Capability Development Program","The PIF Program","NIDLP"],a:0,why:"Skills and talent development is Human Capability Development."},
+  {ctx:"Vision Realization Programs (VRPs)",q:"Digital permitting that cuts approval time for WAHAT supports…",o:["The National Transformation Program","The Housing Program","The Quality of Life Program"],a:0,why:"Effective, digital government belongs to the National Transformation Program."}
+];
+
+/* ---------- Station 3 ---------- */
+const GIGA = [
+  {t:"NEOM",d:"Phased and demand-led. The Line starts with a short first phase; port, green hydrogen and data centres advance."},
+  {t:"Red Sea Global",d:"Regenerative tourism on the Red Sea coast. The international airport and first resorts opened in 2024."},
+  {t:"Qiddiya",d:"Entertainment, sport and culture city near Riyadh, including a 45,000-seat World Cup stadium."},
+  {t:"Diriyah",d:"Heritage-led city around At-Turaif (UNESCO), the birthplace of the first Saudi state."},
+  {t:"ROSHN",d:"National community developer delivering integrated neighbourhoods toward the 70% home-ownership target."},
+  {t:"New Murabba",d:"Downtown Riyadh district built around the Mukaab, a planned 400 m cube; an estimated SAR 75 bn development."}
+];
+const S3_Q = [
+  {ctx:"Current or outdated?",q:"“NEOM will have nine million people living in The Line.”",o:["Outdated. NEOM has moved to a phased approach with a much smaller first phase.","Current. This is the latest official figure."],a:0,why:"Say: “NEOM has moved to a phased approach. The latest public update describes a much smaller first phase.”"},
+  {ctx:"Current or outdated?",q:"“Red Sea Global's international airport and first resorts opened in 2024.”",o:["Current","Outdated"],a:0,why:"Correct. The airport and the first resorts opened in 2024."},
+  {ctx:"Current or outdated?",q:"“The Riyadh Metro is still under construction.”",o:["Outdated. It opened in 2024: six lines, 300M+ passengers by October 2026.","Current. It opens in 2030."],a:0,why:"The Riyadh Metro opened in 2024 and carried 300M+ passengers by October 2026."},
+  {ctx:"Current or outdated?",q:"“Grid-connected renewables reached about 12.3 GW in 2025, up 87% in one year.”",o:["Current","Outdated"],a:0,why:"Correct (Semafor, April 2026)."},
+  {ctx:"Professional rule",q:"A visitor asks about a giga-project's size. Before you quote a figure you should…",o:["Check the latest official update","Use the original launch brochure","Give the biggest number you have heard"],a:0,why:"Several projects were rescoped in 2025–26. Old marketing numbers damage your credibility."},
+  {ctx:"2026 priorities",q:"Which kind of project currently has priority in the Kingdom?",o:["Event-linked infrastructure for Expo 2030 and the 2034 World Cup","Every giga-project at its original full scope","Only projects outside Riyadh"],a:0,why:"Rescoped giga-projects; event projects take priority. That is why WAHAT's funding is confirmed to 2028."}
+];
+
+/* ---------- Station 4 ---------- */
+const TERMS = [
+  {t:"Localisation / local content",d:"Project spending that stays in the Kingdom: Saudi goods, services, jobs.",ar:"المحتوى المحلي"},
+  {t:"Saudization (Nitaqat)",d:"Required share of Saudi nationals in a workforce, by sector and size.",ar:"السعودة (نطاقات)"},
+  {t:"Giga-project",d:"A very large, nationally strategic development, e.g. Red Sea, Qiddiya.",ar:"المشروع العملاق"},
+  {t:"PPP",d:"Public–private partnership: a private firm builds or runs a public asset.",ar:"الشراكة بين القطاعين العام والخاص"},
+  {t:"Economic diversification",d:"Growing tourism, industry and tech so the economy relies less on oil.",ar:"التنويع الاقتصادي"},
+  {t:"Net zero",d:"Emissions released balanced by emissions removed. KSA target: 2060.",ar:"الحياد الصفري"},
+  {t:"Quality of life",d:"How liveable a place is: transport, parks, culture, safety, health.",ar:"جودة الحياة"},
+  {t:"Knowledge transfer",d:"Foreign partners passing skills and know-how to Saudi staff and firms.",ar:"نقل المعرفة"},
+  {t:"Smart city",d:"Uses sensors, data and digital services to run infrastructure well.",ar:"المدينة الذكية"}
+];
+const S4_Q = [
+  {ctx:"Use it on site",q:"“Around 60% of our suppliers are Saudi, which strengthens our ______.”",o:["local content","net zero","PPP"],a:0,why:"“From a localisation perspective, around 60% of our suppliers are Saudi.”"},
+  {ctx:"Use it on site",q:"“The JV meets its 25% ______ quota by developing Saudi engineers into leadership roles.”",o:["Saudization","diversification","smart city"],a:0,why:"Saudization (Nitaqat): the required share of Saudi nationals."},
+  {ctx:"Use it on site",q:"“Mr. Kim's team runs monthly BIM workshops for our Saudi graduates. This is real ______.”",o:["knowledge transfer","local content","quality of life"],a:0,why:"Foreign partners passing skills to Saudi staff = knowledge transfer."},
+  {ctx:"Use it on site",q:"“Sensors on every chiller and feeder let the operator run WAHAT as a ______.”",o:["smart city","giga-project","PPP"],a:0,why:"Sensors + data + digital services = smart city."},
+  {ctx:"Use it on site",q:"“A private operator will build and run the district car park for 25 years under a ______.”",o:["PPP","Nitaqat","net zero plan"],a:0,why:"A private firm builds or runs a public asset = public–private partnership."},
+  {ctx:"Use it on site",q:"“Growing tourism and logistics so the economy relies less on oil is called economic ______.”",o:["diversification","localisation","transfer"],a:0,why:"Economic diversification is the core of the Thriving Economy pillar."}
+];
+
+/* ---------- Station 5 ---------- */
+const MOVES = ["WHAT","HOW BIG","WHO BENEFITS","VISION LINK"];
+const BRIDGE = {
+  civil:{asset:"Metro interchange (Faisal)",parts:[
+    "We are building a metro interchange at the heart of WAHAT…",
+    "…connecting two metro lines and designed for about 60,000 passengers a day…",
+    "…so residents, workers and Expo visitors can reach the district without a car, with fewer cars on the King Salman Road corridor…",
+    "…directly supporting the Quality of Life Program, and it is expected to be ready well before Expo 2030."],
+    trap:"…and it is very big and very important for Vision 2030.",trapWhy:"“Very big” is not credible. A number plus a benefit to people is."},
+  elec:{asset:"132/13.8 kV substation (Noura)",parts:[
+    "Our 132/13.8 kV substation will feed the whole district…",
+    "…and connect 8 MW of solar canopies.",
+    "It will power the homes and offices of around 25,000 people…",
+    "…and lets renewable energy flow into the grid, directly supporting the 2030 target of 50% renewable electricity."],
+    trap:"…using the best green technology in the world.",trapWhy:"Greenwashing: not specific and not checkable."},
+  mech:{asset:"District cooling plant (Abdullah)",parts:[
+    "We are building a district cooling plant…",
+    "…with 30,000 tonnes of refrigeration…",
+    "…cooling 40 towers for about 25,000 residents and workers…",
+    "…using about 40% less energy than individual chillers, supporting the Kingdom's energy-efficiency goals."],
+    trap:"…and it will definitely save 40% energy, guaranteed.",trapWhy:"A forecast must be hedged. Use “is expected to”, not “guaranteed”."}
+};
+const S5_Q = [
+  {ctx:"Which move is this?",q:"“…with a footprint of 1.2 km² and a metro interchange at its heart…”",o:["HOW BIG","WHO BENEFITS","VISION LINK"],a:0,why:"One or two numbers that show scale = How big."},
+  {ctx:"Which move is this?",q:"“…serving about 25,000 residents and workers…”",o:["WHO BENEFITS","WHAT","HOW BIG"],a:0,why:"Name the people, not the building."},
+  {ctx:"Which move is this?",q:"“…supporting the 2030 target of 50% renewable electricity.”",o:["VISION LINK","HOW BIG","WHAT"],a:0,why:"Name the goal or programme = Vision link."},
+  {ctx:"Which move is this?",q:"“We are building a district cooling plant…”",o:["WHAT","VISION LINK","WHO BENEFITS"],a:0,why:"Name the asset in plain words = What."},
+  {ctx:"From the Mission 01 quiz",q:"In the Vision Bridge, which moves do executives listen for most?",o:["Who benefits and the Vision link","The steel grade","The contract number"],a:0,why:"Executives and investors listen for impact on people and national goals."}
+];
+
+/* ---------- Station 6 ---------- */
+const S6_Q = [
+  {ctx:"Language clinic · choose the strong version",q:"Your visitor asks why the interchange matters.",o:["“The interchange connects two metro lines and is designed for about 60,000 passengers a day, so fewer cars on the King Salman Road corridor.”","“This project is very big and very important for Vision 2030.”"],a:0,why:"A number plus a benefit to people is credible. “Very big” is not."},
+  {ctx:"Language clinic · choose the strong version",q:"A journalist asks about Saudization on WAHAT.",o:["“The 25% engineering quota means the JV is developing Saudi engineers into leadership roles, which also builds long-term capability.”","“Saudization is a problem for contractors.”"],a:0,why:"Reframes a sensitive topic positively and accurately."},
+  {ctx:"Language clinic · choose the strong version",q:"An investor asks about the solar canopies.",o:["“The solar canopies will generate about 8 MW at peak, which we expect to cover most of the district's daytime common-area load.”","“We are using the best green technology in the world.”"],a:0,why:"Avoids greenwashing. Specific and checkable."},
+  {ctx:"Hedging · Mission 01 quiz",q:"Which phrase is best for a forecast that could still change?",o:["The plant is expected to save about 40% energy.","The plant will save 40% energy.","The plant saves 40% energy, guaranteed."],a:0,why:"Hedging is professional, not weak. Use “will” only for what is contractually certain."},
+  {ctx:"Hedging",q:"“Based on current design figures, we ______ a 40% reduction in cooling energy.”",o:["anticipate","guarantee","promise"],a:0,why:"“Based on current design figures, we anticipate…” protects you if a figure changes."},
+  {ctx:"Hedging",q:"“______ final approval, the next phase is due in 2028.”",o:["Subject to","Because of","Instead of"],a:0,why:"“Subject to final approval” signals a condition honestly."},
+  {ctx:"Progress vs target",q:"“We are ______ to meet the 2027 milestone.”",o:["on track","on road","in track"],a:0,why:"Fixed phrase: on track to meet a milestone."},
+  {ctx:"Progress vs target",q:"“We are slightly ______ schedule on the façade, mainly because of a late steel delivery.”",o:["behind","after","under"],a:0,why:"behind schedule / ahead of schedule / on schedule."},
+  {ctx:"Progress vs target",q:"“There is a ______ of about six weeks, which we plan to close by adding a night shift.”",o:["gap","hole","space"],a:0,why:"A gap between plan and actual, then your recovery action."},
+  {ctx:"Read the chart",q:"Complete: “Capacity nearly doubled in 2025, rising by ______ to about 12.3 GW.”",o:["87%","12%","130%"],a:0,why:"Up 87% in one year. “Nearly doubled” matches 87%."},
+  {ctx:"Read the chart",q:"Complete: “The 2030 plan is roughly ______ today's capacity.”",o:["ten times","twice","the same as"],a:0,why:"130 GW ÷ 12.3 GW ≈ 10.6, so roughly ten times."},
+  {ctx:"Read the chart",q:"Which sentence describes the chart like a professional?",o:["“There is still a significant gap between current capacity and the 2030 target.”","“We are very good in renewables.”","“Renewables are finished already.”"],a:0,why:"Name the gap honestly. “Very good” is vague and not verifiable."}
+];
+
+/* ---------- Station 7 ---------- */
+const QTYPES = ["Sceptical","You don't know","Confidential","Loaded / hostile"];
+const S7 = [
+  {who:"Investor",q:"“Isn't this project too ambitious?”",type:0,
+   o:["“It is ambitious. What gives us confidence is that the structure is already 40% complete and funding is confirmed to 2028.”","“No, it's easy for us.”","“That's a question for the government, not for me.”"],a:0,
+   why:"Acknowledge (“It is ambitious”), then give evidence."},
+  {who:"Fund manager",q:"“What is the total project cost?”",type:1,
+   o:["“I don't want to give you an inaccurate figure. I'll confirm it with our commercial team today.”","“Around SAR 20 billion, I think.”","“No comment.”"],a:0,
+   why:"Admit it and commit to a verified answer. Never guess a number; never say “no comment”."},
+  {who:"JV board member",q:"“How much are you paying the JV?”",type:2,
+   o:["“Contract values are confidential, but I can tell you about the scope and the schedule.”","“About SAR 4.6 billion, but please don't share it.”","“That's none of your business.”"],a:0,
+   why:"Decline politely, then offer what you can share."},
+  {who:"Journalist",q:"“Aren't these projects a waste of money?”",type:3,
+   o:["“I understand that concern. For this project, the transport demand studies show about 60,000 passengers a day will use the interchange.”","“Honestly, some national policies are a mistake.”","“That's a silly question.”"],a:0,
+   why:"Stay calm and reframe to your facts. Never criticise national policy."},
+  {who:"Mr. Park, investor",q:"“I read that giga-projects are being scaled back. Is WAHAT at risk?”",type:0,
+   o:["“That's a fair question. Some projects have been phased, yes. WAHAT is event-linked transport infrastructure, which is exactly where current priority sits. Our funding and programme are confirmed to 2028.”","“No project is being scaled back. That is fake news.”","“Maybe. Nobody really knows.”"],a:0,
+   why:"Faisal's model answer: acknowledge the hard question, then give facts."},
+  {who:"Ms. Hartmann, fund manager",q:"“How much of the work is done by Saudi companies?”",type:1,
+   o:["“I don't have the exact figure with me. I believe it's above 50%, and I'll send you the verified number from our local content report by tomorrow.”","“85%.” (you are not sure)","“I don't know.” (and stop there)"],a:0,
+   why:"Never invent a number: promise a verified figure with a deadline."},
+  {who:"Journalist",q:"“Will your solar canopies power the entire district?”",type:0,
+   o:["“Not the entire district. They generate about 8 MW at peak, which we expect to cover most of the daytime common-area load.”","“Yes, the whole district, day and night.”","“It's very technical, you wouldn't understand.”"],a:0,
+   why:"Correct the assumption politely, then give a specific, hedged fact."}
+];
+
+/* ---------- Station 8 (Boss) ---------- */
+function bossStages(d){
+  const what = {
+    civil:["“WAHAT is a 1.2 km² smart district. Its heart is this metro interchange, connecting two metro lines and designed for about 60,000 passengers a day.”","“WAHAT is a very big project with a very big interchange.”","“This will be the largest interchange in the world, carrying a million people a day.”"],
+    elec:["“WAHAT is a 1.2 km² smart district. My package is the 132/13.8 kV substation that feeds the whole district, plus 8 MW of solar canopies.”","“We are doing a lot of electrical work here, a really huge amount.”","“Our solar canopies will power all of north Riyadh.”"],
+    mech:["“WAHAT is a 1.2 km² smart district. I lead the district cooling plant: 30,000 tonnes of refrigeration cooling 40 towers.”","“We have some very big chillers for cooling the buildings.”","“It is the most efficient cooling plant ever built anywhere.”"]
+  }[d];
+  const link = {
+    civil:"“It directly supports the Quality of Life Program, and it is expected to be ready well before Expo 2030.”",
+    elec:"“It lets renewable energy flow into the grid, supporting the Kingdom's 2030 target of 50% renewable electricity.”",
+    mech:"“It is expected to use about 40% less energy than individual chillers, supporting the Kingdom's energy-efficiency goals.”"
+  }[d];
+  const explain = {
+    civil:"“In practice, a family in WAHAT can walk five minutes to the metro and reach the Expo site without a car.”",
+    elec:"“In practice, on a sunny afternoon the canopies supply power to the district, and any surplus goes into the national grid.”",
+    mech:"“In practice, one central plant cools all 40 towers, so each building doesn't need its own noisy rooftop chillers.”"
+  }[d];
+  const jargon = {civil:"“It's an intermodal transfer node with grade-separated circulation.”",elec:"“It means the PV output is exported at the PCC via the 13.8 kV bus.”",mech:"“It means chilled-water distribution from a centralised plant with thermal storage.”"}[d];
+  return [
+    {t:"10:05 · Opening",say:[{w:"Mr. Park",x:"Good morning. We were expecting the Project Director?"},{w:"coach",x:"The Director is stuck in traffic. The clock is running. Open with a signpost."}],
+     o:[{x:"“Welcome to WAHAT. In three minutes I'll cover what we're building, how big it is, who it serves, and how it fits Vision 2030. Then I'd be glad to take questions.”",c:15,ok:1,crit:"sign",fb:"Signposted the structure in the first sentence. The visitors relax."},
+        {x:"“Hello… so… um, this is WAHAT. It is very big.”",c:-10,fb:"No structure. Visitors cannot follow where you are going."},
+        {x:"“Let me start with the technical specifications of our steel and concrete grades.”",c:-5,fb:"Too technical for investors. Start with structure, then impact."}]},
+    {t:"Move 1 + 2 · What and how big",say:[{w:"Ms. Hartmann",x:"So what exactly are we looking at?"}],
+     o:[{x:what[0],c:15,ok:1,crit:"num",fb:"Named the asset and gave scale with a number and a unit."},
+        {x:what[1],c:-8,fb:"“Very big” is not credible. Give one or two numbers with units."},
+        {x:what[2],c:-15,inv:1,fb:"Invented, exaggerated claim. If the visitor checks, your credibility is gone."}]},
+    {t:"Move 3 · Who benefits",say:[{w:"Mr. Park",x:"And who is this really for?"}],
+     o:[{x:"“It will serve around 25,000 residents and workers, and connect them to the Expo 2030 site without needing a car.”",c:15,ok:1,fb:"You named the people, not the building."},
+        {x:"“It is for the building and the infrastructure.”",c:-8,fb:"Name people, not concrete."},
+        {x:"“For everybody in Saudi Arabia, millions of people.”",c:-10,inv:1,fb:"Unverifiable and exaggerated. Use your design figure."}]},
+    {t:"Move 4 · Vision link",say:[{w:"Ms. Hartmann",x:"How does this fit the national strategy?"}],
+     o:[{x:link,c:15,ok:1,fb:"A named programme or target, hedged where the figure is a forecast."},
+        {x:"“It is very important for Vision 2030.”",c:-8,fb:"Vague. Name the goal or programme."},
+        {x:"“It will guarantee that Saudi Arabia meets all its 2030 targets.”",c:-12,inv:1,fb:"Over-promise. Use “will” only for what is contractually certain."}]},
+    {t:"Interruption",say:[{w:"Ms. Hartmann",x:"Sorry, what does that mean in practice?"},{w:"coach",x:"Card B: the visitor interrupts politely once. Explain in plain words for non-native listeners."}],
+     o:[{x:explain,c:12,ok:1,fb:"Calm, short sentences with a real example. Easy for non-native listeners."},
+        {x:jargon,c:-8,fb:"More jargon. The visitor asked for plain words."},
+        {x:"“It's very technical. You wouldn't understand.”",c:-15,fb:"Disrespectful to a visitor. Never say this."}]},
+    {t:"Tough question 1",say:[{w:"Mr. Park",x:"Impressive. But I read that giga-projects are being scaled back. Is WAHAT at risk?"}],
+     o:[{x:"“That's a fair question. Some projects have been phased, yes. WAHAT is event-linked transport infrastructure, which is exactly where current priority sits. Our funding and programme are confirmed to 2028.”",c:15,ok:1,crit:"abc",fb:"ABC: Acknowledge, Bridge, Communicate the facts."},
+        {x:"“That's fake news. Nothing is being scaled back.”",c:-12,inv:1,fb:"Denying a reported fact damages trust."},
+        {x:"“No comment.”",c:-12,fb:"Silence reads as hiding something."}]},
+    {t:"Tough question 2",say:[{w:"Ms. Hartmann",x:"How much of the work is done by Saudi companies?"},{w:"coach",x:"You are not sure of the exact figure."}],
+     o:[{x:"“I don't have the exact figure with me. I believe it's above 50%, and I'll send you the verified number from our local content report by tomorrow.”",c:15,ok:1,crit:"abc",fb:"Never invents a number. Promises a verified figure with a deadline."},
+        {x:"“85%.”",c:-15,inv:1,fb:"An invented number. If it is wrong, every other figure you gave is in doubt."},
+        {x:"“I have no idea.”",c:-8,fb:"Honest, but you must commit to a verified answer."}]},
+    {t:"Tough question 3",say:[{w:"Mr. Park",x:"One more. How much is the JV contract worth?"}],
+     o:[{x:"“Contract values are confidential, but I can tell you about the scope and the schedule.”",c:12,ok:1,crit:"abc",fb:"Declined politely and offered what you can share."},
+        {x:"“Between us, around SAR 4.6 billion.”",c:-15,inv:1,fb:"Never disclose confidential contract values, even off the record."},
+        {x:"“Why do you want to know that?”",c:-10,fb:"Defensive. Decline politely instead."}]}
+  ];
+}
+
+const KEEP = [
+  "Know the three pillars and the VRP that matches your project",
+  "Use the Vision Bridge: What · How big · Who benefits · Vision link",
+  "Quote figures with number, unit, year and source, or not at all",
+  "Hedge forecasts: “is expected to”, not “will” for uncertain things",
+  "Handle tough questions with ABC, and never invent a figure"
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const KEY="qitaf-m17-mission01-v1";
+let S = load() || fresh();
+function fresh(){return {name:"",disc:"",timer:true,sound:true,res:{},mist:[],hist:[],started:Date.now(),unlockAll:false}}
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $=(s,r=document)=>r.querySelector(s);
+const app=$("#app");
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function totalPts(){return Object.values(S.res).reduce((s,r)=>s+(r.score||0),0)}
+function doneCount(){return STATIONS.filter(s=>S.res[s.id]&&S.res[s.id].done).length}
+function stars(r){if(!r||!r.max)return 0;const p=r.score/r.max;return p>=.9?3:p>=.7?2:p>=.5?1:0}
+function starHtml(n){return '<span class="stars" aria-label="'+n+' of 3 stars">'+[0,1,2].map(i=>i<n?"★":'<span class="off">★</span>').join("")+"</span>"}
+function hud(){
+  $("#hudPts").textContent=totalPts();
+  $("#hudSt").textContent=doneCount()+"/8";
+  const n=$("#hudName");
+  if(S.name){n.hidden=false;n.textContent=S.name+(S.disc?" · "+DISC[S.disc].label:"")}else n.hidden=true;
+  $("#sndBtn").textContent="Sound: "+(S.sound?"on":"off");$("#sndBtn").setAttribute("aria-pressed",S.sound);
+}
+$("#sndBtn").onclick=()=>{S.sound=!S.sound;save();hud()};
+$("#mapBtn").onclick=()=>{stopAll();renderMap()};
+
+/* ---------- sound, fx ---------- */
+let AC=null;
+function tone(f,d,type,v){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=v||.06;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok(){tone(660,.12,"triangle");setTimeout(()=>tone(990,.16,"triangle"),90)},no(){tone(180,.25,"sawtooth",.04)},win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,"triangle"),i*120))},tick(){tone(1200,.04,"square",.02)}};
+function pop(txt,x,y){const p=h('<div class="pop">'+txt+'</div>');p.style.left=(x||innerWidth/2)+"px";p.style.top=(y||innerHeight/2)+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
+function toast(t){const e=h('<div class="toast" role="status">'+esc(t)+'</div>');document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#E3B95A","#F2D592","#DCEBE4","#7CC6E8","#5BD39A"];
+  const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*5,a:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<220)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+function speak(text){try{if(!("speechSynthesis" in window)){toast("Listening is not supported in this browser");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[“”…]/g," "));u.lang="en-GB";u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+
+let timers=[];
+function stopAll(){timers.forEach(t=>clearInterval(t));timers=[];try{speechSynthesis.cancel()}catch(e){}}
+
+/* =========================================================
+   SCREENS
+   ========================================================= */
+function renderHome(){
+  stopAll();$("#mapBtn").hidden=true;hud();
+  const resume=S.name&&S.disc&&Object.keys(S.res).length>0;
+  app.innerHTML="";
+  const el=h(`<section class="fade-in">
+    <div class="hero">
+      <div class="stack">
+        <div class="ar">البرنامج التدريبي في اللغة الإنجليزية</div>
+        <div class="eyebrow">Module 17 · Week 1 · Represent · Mission 01</div>
+        <h1>Speaking the Language of the <em>Vision</em></h1>
+        <p class="lead">Every Saudi engineer is now an ambassador. Win eight stations, survive the delegation visit, and earn the <b>Vision Ambassador</b> badge.</p>
+        <div class="scenario"><b>The scenario.</b> Day 1 on Project WAHAT, north Riyadh. A delegation of foreign investors and a board member from the Korean JV partner arrives at 10:00. The Project Director is stuck in traffic. You have three minutes to explain what WAHAT is, how big it is, who benefits, and how it serves Vision 2030. Then come the questions.</div>
+      </div>
+      <form class="panel stack" id="startForm" autocomplete="off">
+        <div class="field"><label for="nm">YOUR FULL NAME (for the certificate)</label><input id="nm" maxlength="48" required value="${esc(S.name)}" placeholder="e.g. Eng. Khalid Al-Shehri"></div>
+        <div class="field"><label>CHOOSE YOUR DISCIPLINE</label>
+          <div class="disc" role="group" aria-label="Discipline">
+            ${Object.entries(DISC).map(([k,v])=>`<button type="button" data-d="${k}" aria-pressed="${S.disc===k}"><span class="av" style="background:${v.col}">${v.ini}</span><span style="min-width:0"><b>${v.label}</b><span>Play as ${v.who.replace("Eng. ","")}</span></span></button>`).join("")}
+          </div></div>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="tmr" ${S.timer?"checked":""}> 30-second timer with speed bonus</label>
+          <label class="tog"><input type="checkbox" id="snd" ${S.sound?"checked":""}> Sound effects</label>
+        </div>
+        <div class="row">
+          <button class="btn gold" type="submit" id="go">${resume?"Continue mission":"Start mission"}</button>
+          ${resume?'<button class="btn ghost" type="button" id="reset">Start again</button>':""}
+        </div>
+        <p class="small muted" id="err" style="margin:0" hidden></p>
+      </form>
+    </div>
+    <div class="panel" style="margin-top:22px">
+      <div class="infohead"><h3>Meet the WAHAT team</h3><span class="muted small">Project WAHAT Smart District (fictional) · Client: Wahat Development Company · Main contractor: Saudi–Korean JV</span></div>
+      <div class="grid3">
+        ${[["FO","Eng. Faisal Al-Otaibi","Civil · structures and metro interchange","var(--civil)"],["NQ","Eng. Noura Al-Qahtani","Electrical · substation, smart grid, solar","var(--elec)"],["AH","Eng. Abdullah Al-Harbi","Mechanical · district cooling and HVAC","var(--mech)"],["SD","Eng. Saad Al-Dossary","Client representative","#A9EBC8"],["JK","Mr. Kim Ji-ho","JV Project Director (Korean), formal","#C9B8F0"],["SH","Ms. Sarah Hughes","Lead consultant (British), direct","#F2D592"]].map(p=>`<div class="row" style="flex-wrap:nowrap"><span class="av" style="background:${p[3]}">${p[0]}</span><div style="min-width:0"><b style="font-family:var(--f-display)">${p[1]}</b><div class="small muted">${p[2]}</div></div></div>`).join("")}
+      </div>
+    </div>
+    <div id="share"></div>
+    ${foot()}
+  </section>`);
+  app.appendChild(el);
+  el.querySelectorAll(".disc button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".disc button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");S.disc=b.dataset.d});
+  $("#startForm").onsubmit=e=>{e.preventDefault();const n=$("#nm").value.trim();const er=$("#err");
+    if(n.length<3){er.hidden=false;er.textContent="Type your full name so it can appear on your certificate.";return}
+    if(!S.disc){er.hidden=false;er.textContent="Choose your discipline: Civil, Electrical or Mechanical.";return}
+    S.name=n;S.timer=$("#tmr").checked;S.sound=$("#snd").checked;save();sfx.ok();renderMap()};
+  const r=$("#reset");if(r)r.onclick=()=>{const keep={hist:S.hist,sound:S.sound,timer:S.timer};S=fresh();Object.assign(S,keep);save();renderHome()};
+  shareBox($("#share"));
+}
+
+function foot(){return `<footer><span>Qitaf Higher Institute Training · Professional Qualification Programme for the Engineering Sector</span><span>Module 17 · Engineering the Vision · Mission 01 of 8</span></footer>`}
+
+/* Trainer: QR to share the live link (only when hosted on its own site) */
+function shareBox(host){
+  let top=true;try{top=window.self===window.top}catch(e){top=false}
+  if(!top||!/^https?:/.test(location.protocol))return;
+  const url=location.href.split("#")[0];
+  host.appendChild(h(`<div class="panel" style="margin-top:22px"><div class="row" style="align-items:flex-start;gap:20px"><div id="qrbox" class="qr" aria-label="QR code for this game"></div><div class="stack" style="flex:1;min-width:220px;gap:8px"><div class="eyebrow">For the trainer</div><h3>Students join here</h3><p class="muted" style="margin:0">Show this QR code on the projector. Students scan it with their phone camera, type their name, and play. Progress is saved on each student's own device.</p><p class="mono small" style="margin:0;word-break:break-all;color:var(--gold2)">${esc(url)}</p><div class="row"><button class="btn ghost" id="cpy">Copy link</button></div></div></div></div>`));
+  $("#cpy").onclick=()=>{navigator.clipboard.writeText(url).then(()=>toast("Link copied"),()=>toast("Copy the link above"))};
+  try{if(window.QRCode)new QRCode($("#qrbox"),{text:url,width:150,height:150,colorDark:"#071F19",colorLight:"#ffffff"})}catch(e){}
+}
+
+function unlocked(i){if(S.unlockAll||i===0)return true;const prev=STATIONS[i-1];return !!(S.res[prev.id]&&S.res[prev.id].done)}
+
+function renderMap(){
+  stopAll();$("#mapBtn").hidden=true;hud();window.scrollTo(0,0);
+  const d=DISC[S.disc];const dc=doneCount();
+  app.innerHTML="";
+  const el=h(`<section class="fade-in">
+    <div class="maphead">
+      <div class="stack" style="gap:6px"><div class="eyebrow">Mission map · ${esc(S.name)} · ${d.label} engineer</div><h2>Eight stations to the Vision Ambassador badge</h2>
+      <p class="muted" style="margin:0">Each station opens with an infographic briefing, then a challenge. Three stars at 90%+, two at 70%+, one at 50%+.</p></div>
+      <div class="stack" style="gap:6px;min-width:220px"><div class="row" style="justify-content:space-between"><span class="small muted">Mission progress</span><span class="mono small">${dc}/8</span></div><div class="prog"><i style="width:${dc/8*100}%"></i></div></div>
+    </div>
+    <div class="stations">
+      ${STATIONS.map((s,i)=>{const r=S.res[s.id];const ok=unlocked(i);return `<button class="st ${s.boss?"boss":""}" data-i="${i}" ${ok?"":"disabled"}>
+        <div class="row" style="justify-content:space-between"><span class="num">STATION ${s.n}</span><span class="tag">${s.skill}</span></div>
+        <h3>${s.title}</h3><p>${s.blurb}</p>
+        <div class="foot">${r&&r.done?starHtml(stars(r))+`<span class="mono small">${r.score}/${r.max}</span>`:ok?'<span class="small" style="color:var(--gold)">Start →</span><span></span>':'<span class="lock">Locked · finish station '+STATIONS[i-1].n+'</span><span></span>'}</div>
+      </button>`}).join("")}
+    </div>
+    <div class="row" style="margin-top:20px;justify-content:space-between">
+      <div class="row">${dc===8?'<button class="btn gold" id="deb">Open your debrief and certificate</button>':""}<button class="btn ghost" id="home">Change name or discipline</button></div>
+      <button class="iconbtn" id="unl" title="Trainer option">${S.unlockAll?"Trainer: all stations open":"Trainer: open all stations"}</button>
+    </div>
+    ${foot()}
+  </section>`);
+  app.appendChild(el);
+  el.querySelectorAll(".st").forEach(b=>b.onclick=()=>openStation(+b.dataset.i));
+  $("#home").onclick=renderHome;
+  $("#unl").onclick=()=>{S.unlockAll=!S.unlockAll;save();renderMap()};
+  const db=$("#deb");if(db)db.onclick=renderDebrief;
+}
+
+/* ---------- station shell ---------- */
+let CUR=null;
+function openStation(i){
+  stopAll();const st=STATIONS[i];CUR={st,i,score:0,max:0,phase:0};$("#mapBtn").hidden=false;hud();window.scrollTo(0,0);
+  app.innerHTML="";
+  const el=h(`<section class="fade-in">
+    <div class="sthead"><div class="stack" style="gap:6px"><div class="eyebrow">Station ${st.n} · ${st.skill}</div><h2>${st.title}</h2></div>
+    <div class="stack" style="gap:8px;align-items:flex-end"><div class="steps" id="steps"></div><span class="chip">Station score <span class="mono" id="stScore">0</span></span></div></div>
+    <div id="stage" class="stack"></div>
+    ${foot()}
+  </section>`);
+  app.appendChild(el);
+  BUILD[st.id]();
+}
+function setSteps(names,cur){$("#steps").innerHTML=names.map((n,i)=>`<span class="${i<cur?"done":i===cur?"on":""}">${i<cur?"✓ ":""}${n}</span>`).join("")}
+function award(p,m){CUR.score+=p;CUR.max+=m;$("#stScore").textContent=CUR.score;const pr=S.res[CUR.st.id];$("#hudPts").textContent=totalPts()-(pr?pr.score:0)+CUR.score}
+function stage(){return $("#stage")}
+function learnThen(html,btnLabel,next){
+  const s=stage();s.innerHTML="";const el=h(`<div class="stack fade-in">${html}<div class="row" style="justify-content:flex-end"><button class="btn gold" id="lt">${btnLabel||"Start the challenge"} →</button></div></div>`);
+  s.appendChild(el);$("#lt").onclick=()=>{sfx.ok();window.scrollTo({top:0,behavior:"smooth"});next()};
+}
+function finishStation(){
+  const st=CUR.st;const prev=S.res[st.id];
+  const r={score:CUR.score,max:CUR.max,done:true,at:Date.now()};
+  if(!prev||!prev.done||r.score>=prev.score)S.res[st.id]=r;
+  save();hud();sfx.win();confetti();
+  const n=stars(r);const nextI=CUR.i+1;
+  const s=stage();s.innerHTML="";
+  s.appendChild(h(`<div class="panel fade-in stack" style="align-items:center;text-align:center;padding:34px 22px">
+    <div class="eyebrow">Station ${st.n} complete</div>
+    <div style="font-size:44px">${starHtml(n)}</div>
+    <h2 style="font-size:34px">${CUR.score} / ${CUR.max} points</h2>
+    <p class="muted" style="margin:0;max-width:52ch">${n===3?"Outstanding. You are ready to brief any delegation on this.":n===2?"Strong work. Review the explanations you missed, then move on.":n===1?"You passed. Replay later to earn more stars.":"Replay this station to build your confidence before the boss level."}${prev&&prev.done&&prev.score>CUR.score?" Your earlier best score ("+prev.score+") is kept.":""}</p>
+    <div class="row" style="justify-content:center">
+      ${nextI<STATIONS.length?`<button class="btn gold" id="nx">Next: ${STATIONS[nextI].title} →</button>`:`<button class="btn gold" id="db2">Open your debrief →</button>`}
+      <button class="btn ghost" id="rp">Replay station</button><button class="btn ghost" id="mp">Mission map</button></div></div>`));
+  const nx=$("#nx");if(nx)nx.onclick=()=>openStation(nextI);
+  const d2=$("#db2");if(d2)d2.onclick=()=>doneCount()===8?renderDebrief():renderMap();
+  $("#rp").onclick=()=>openStation(CUR.i);$("#mp").onclick=renderMap;
+}
+
+/* =========================================================
+   ENGINES
+   ========================================================= */
+function mcq(items,done,label){
+  const s=stage();s.innerHTML="";let k=0;
+  const box=h('<div class="qcard fade-in"></div>');s.appendChild(box);
+  function show(){
+    stopTimers();
+    const it=items[k];const order=shuffle(it.o.map((t,i)=>({t,i})));
+    box.innerHTML=`<div class="qtop"><span class="mono small muted">${label||"Question"} ${k+1}/${items.length}</span><div class="qbar"><i style="width:${k/items.length*100}%"></i></div><span class="timer" id="tm">${S.timer?"30s":""}</span></div>
+      ${it.ctx?`<div class="ctx">${it.ctx}</div>`:""}<div class="q">${it.q}</div>
+      <div class="opts">${order.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABCD"[j]}</span><span>${o.t}</span></button>`).join("")}</div><div id="fbx"></div>`;
+    let left=30,answered=false;
+    if(S.timer){const tm=$("#tm",box);const iv=setInterval(()=>{left--;tm.textContent=left+"s";if(left<=5){tm.classList.add("low");sfx.tick()}if(left<=0){clearInterval(iv);answer(-1)}},1000);timers.push(iv)}
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=e=>answer(+b.dataset.i,e));
+    function answer(i,e){
+      if(answered)return;answered=true;stopTimers();
+      const ok=i===it.a;const bonus=ok&&S.timer?Math.min(5,Math.floor(left/6)):0;
+      award(ok?10+bonus:0,S.timer?15:10);
+      box.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=+b.dataset.i;if(v===it.a)b.classList.add("right");else if(v===i)b.classList.add("wrong")});
+      if(ok){sfx.ok();if(e)pop("+"+(10+bonus),e.clientX,e.clientY)}else{sfx.no();S.mist.push({st:CUR.st.title,q:strip(it.q),y:i<0?"(time ran out)":strip(it.o[i]),c:strip(it.o[it.a])});save()}
+      $("#fbx",box).innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?(bonus?"Correct, +"+bonus+" speed bonus.":"Correct."):i<0?"Time's up.":"Not quite."}</b> ${it.why}</div><div class="next"><button class="btn gold" id="nq">${k<items.length-1?"Next question":"Continue"} →</button></div>`;
+      $("#nq",box).onclick=()=>{k++;if(k<items.length)show();else done()};$("#nq",box).focus({preventScroll:true});
+    }
+  }
+  show();
+}
+function stopTimers(){timers.forEach(t=>clearInterval(t));timers=[]}
+function strip(s){const d=document.createElement("div");d.innerHTML=s;return d.textContent}
+
+/* Sort engine: tap a card, then tap a bin (or drag on desktop) */
+function sorter(cfg,done){
+  const s=stage();s.innerHTML="";
+  const cards=shuffle(cfg.cards).map((c,i)=>({...c,id:i,tries:0,placed:false}));
+  let sel=null,left=cards.length;
+  const el=h(`<div class="panel fade-in"><div class="infohead"><h3>${cfg.title}</h3><span class="mono small muted" id="left">${left} cards left</span></div>
+    <div class="pool" id="pool"></div><p class="hint">Tap a card, then tap the pillar it belongs to. On a computer you can also drag it. First try: 10 points. Second try: 5.</p>
+    <div class="bins">${cfg.bins.map(b=>`<button class="bin" data-b="${b.id}"><div class="bh" style="background:${b.col}">${b.label}<div style="font-family:var(--f-body);font-weight:500;font-size:12.5px;opacity:.8">${b.sub||""}</div></div><div class="bb"></div></button>`).join("")}</div></div>`);
+  s.appendChild(el);
+  const pool=$("#pool",el);
+  cards.forEach(c=>{const b=h(`<button class="card" draggable="true" aria-pressed="false">${c.t}</button>`);c.el=b;pool.appendChild(b);
+    b.onclick=()=>{if(c.placed)return;if(sel)sel.el.setAttribute("aria-pressed","false");sel=c;b.setAttribute("aria-pressed","true")};
+    b.ondragstart=ev=>{sel=c;ev.dataTransfer.setData("text/plain",String(c.id))}});
+  el.querySelectorAll(".bin").forEach(bin=>{
+    bin.onclick=e=>{if(sel)drop(sel,bin,e)};
+    bin.ondragover=ev=>{ev.preventDefault();bin.classList.add("hot")};
+    bin.ondragleave=()=>bin.classList.remove("hot");
+    bin.ondrop=ev=>{ev.preventDefault();bin.classList.remove("hot");const c=cards[+ev.dataTransfer.getData("text/plain")];if(c&&!c.placed)drop(c,bin,ev)};
+  });
+  function drop(c,bin,e){
+    c.el.setAttribute("aria-pressed","false");sel=null;
+    if(bin.dataset.b===c.b){const p=c.tries===0?10:5;award(p,10);place(c,bin,"ok");sfx.ok();if(e&&e.clientX)pop("+"+p,e.clientX,e.clientY)}
+    else{c.tries++;sfx.no();c.el.classList.remove("shake");void c.el.offsetWidth;c.el.classList.add("shake");
+      if(c.tries>=2){award(0,10);place(c,el.querySelector(`.bin[data-b="${c.b}"]`),"miss");S.mist.push({st:CUR.st.title,q:"Sort: "+c.t,y:"wrong pillar twice",c:cfg.bins.find(b=>b.id===c.b).label});save()}}
+  }
+  function place(c,bin,cls){c.placed=true;c.el.classList.add(cls);c.el.draggable=false;$(".bb",bin).appendChild(c.el);left--;$("#left",el).textContent=left+" cards left";
+    if(left===0){const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);$("button",n).onclick=done;$("button",n).focus({preventScroll:true})}}
+}
+
+/* Match engine: left label to right description */
+function matcher(cfg,done){
+  const s=stage();s.innerHTML="";
+  const L=shuffle(cfg.pairs.map((p,i)=>({...p,i}))),R=shuffle(cfg.pairs.map((p,i)=>({...p,i})));
+  let selL=null,left=L.length,tries={},count=0;
+  const el=h(`<div class="panel fade-in"><div class="infohead"><h3>${cfg.title}</h3><span class="mono small muted" id="left">${left} to match</span></div><p class="hint" style="margin:0 0 12px">${cfg.hint}</p>
+    <div class="match"><div class="col" id="cl"></div><div class="col" id="cr"></div></div></div>`);
+  s.appendChild(el);
+  L.forEach(p=>{const b=h(`<button class="card" aria-pressed="false"><span class="lab">${p.t}</span>${p.sub?`<span class="small muted">${p.sub}</span>`:""}</button>`);p.el=b;$("#cl",el).appendChild(b);
+    b.onclick=()=>{if(p.done)return;L.forEach(x=>x.el.setAttribute("aria-pressed","false"));selL=p;b.setAttribute("aria-pressed","true")}});
+  R.forEach(p=>{const b=h(`<button class="card">${p.d}</button>`);p.el=b;$("#cr",el).appendChild(b);
+    b.onclick=e=>{if(p.done)return;if(!selL){toast("First tap a name on the left");return}
+      if(selL.i===p.i){const t=tries[p.i]||0;const pts=t===0?10:t===1?5:2;award(pts,10);count++;
+        [selL.el,p.el].forEach(x=>{x.classList.add("ok");x.setAttribute("aria-pressed","false")});p.el.insertAdjacentHTML("afterbegin",`<span class="pairnum">${selL.t}</span>`);
+        selL.done=p.done=true;selL=null;left--;$("#left",el).textContent=left+" to match";sfx.ok();pop("+"+pts,e.clientX,e.clientY);
+        if(left===0){const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);$("button",n).onclick=done}}
+      else{tries[selL.i]=(tries[selL.i]||0)+1;sfx.no();p.el.classList.remove("shake");void p.el.offsetWidth;p.el.classList.add("shake");if(tries[selL.i]===2){S.mist.push({st:CUR.st.title,q:"Match: "+selL.t,y:strip(p.d).slice(0,80)+"…",c:strip(selL.d)});save()}}}});
+}
+
+/* Memory engine */
+function memory(pairs,done){
+  const s=stage();s.innerHTML="";
+  const deck=shuffle(pairs.flatMap((p,i)=>[{i,side:"t",x:p.t},{i,side:"d",x:p.d}]));
+  let open=[],found=0,moves=0,lock=false;const t0=Date.now();
+  const el=h(`<div class="panel fade-in"><div class="infohead"><h3>Memory match: term ↔ meaning</h3><span class="mono small muted"><span id="mv">0</span> moves · <span id="fd">0</span>/${pairs.length} pairs</span></div>
+    <p class="hint" style="margin:0 0 12px">Flip two cards. Find each term and its meaning. Fewer moves = more points (perfect game: ${pairs.length} moves).</p><div class="mem" id="mem"></div><div id="ar" class="small" style="margin-top:12px;min-height:22px;color:var(--gold2)"></div></div>`);
+  s.appendChild(el);
+  deck.forEach((c,ix)=>{const b=h(`<button class="mc" aria-label="Hidden card ${ix+1}"><div class="in"><div class="fr">${ix+1}</div><div class="bk ${c.side==="t"?"term":""}">${c.x}</div></div></button>`);c.el=b;$("#mem",el).appendChild(b);
+    b.onclick=()=>{if(lock||c.el.classList.contains("flip"))return;c.el.classList.add("flip");c.el.setAttribute("aria-label",strip(c.x));open.push(c);tone(500+open.length*120,.06,"triangle",.03);
+      if(open.length===2){moves++;$("#mv",el).textContent=moves;const [a,b2]=open;
+        if(a.i===b2.i){a.el.classList.add("done");b2.el.classList.add("done");open=[];found++;$("#fd",el).textContent=found;sfx.ok();$("#ar",el).innerHTML=`<b>${pairs[a.i].t}</b> · <span dir="rtl" lang="ar">${pairs[a.i].ar}</span>`;
+          if(found===pairs.length){const extra=Math.max(0,moves-pairs.length);const pts=Math.max(30,90-extra*4);award(pts,90);
+            $("#ar",el).innerHTML=`All ${pairs.length} pairs in ${moves} moves (${Math.round((Date.now()-t0)/1000)} s). <b>+${pts} points.</b>`;
+            const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);$("button",n).onclick=done}}
+        else{lock=true;setTimeout(()=>{a.el.classList.remove("flip");b2.el.classList.remove("flip");open=[];lock=false},950)}}}});
+}
+
+/* Bridge builder */
+function bridge(dKey,done,idx,total){
+  const s=stage();s.innerHTML="";const B=BRIDGE[dKey];
+  const frags=shuffle(B.parts.map((t,i)=>({t,i})).concat([{t:B.trap,i:-1}]));
+  const slots=[null,null,null,null];let sel=null;
+  const el=h(`<div class="panel fade-in"><div class="infohead"><h3>Build the briefing: ${B.asset}</h3><span class="mono small muted">Round ${idx}/${total}</span></div>
+    <p class="hint" style="margin:0 0 12px">Tap a fragment, then tap the move it belongs to. One fragment is a trap: leave it out.</p>
+    <div class="pool" id="pool"></div><div class="bridgeslots">${MOVES.map((m,i)=>`<button class="slot" data-s="${i}"><div class="sh">${i+1} · ${m}</div><div class="sb muted">Tap to place</div></button>`).join("")}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="clr">Clear</button><button class="btn gold" id="chk" disabled>Check my bridge</button></div><div id="res"></div></div>`);
+  s.appendChild(el);
+  const pool=$("#pool",el);
+  function drawPool(){pool.innerHTML="";frags.forEach(f=>{if(slots.includes(f))return;const b=h(`<button class="card" aria-pressed="${sel===f}">${f.t}</button>`);b.onclick=()=>{sel=f;drawPool()};pool.appendChild(b)})}
+  function drawSlots(){el.querySelectorAll(".slot").forEach((sl,i)=>{const f=slots[i];sl.classList.toggle("filled",!!f);$(".sb",sl).innerHTML=f?f.t:"Tap to place";$(".sb",sl).classList.toggle("muted",!f)});$("#chk",el).disabled=slots.some(x=>!x)}
+  el.querySelectorAll(".slot").forEach((sl,i)=>sl.onclick=()=>{if(!sel){if(slots[i]){slots[i]=null;drawPool();drawSlots()}return}const at=slots.indexOf(sel);if(at>-1)slots[at]=null;slots[i]=sel;sel=null;tone(700,.05,"triangle",.03);drawPool();drawSlots()});
+  $("#clr",el).onclick=()=>{slots.fill(null);sel=null;drawPool();drawSlots()};
+  $("#chk",el).onclick=()=>{
+    let pts=0;el.querySelectorAll(".slot").forEach((sl,i)=>{const ok=slots[i].i===i;sl.classList.add(ok?"ok":"miss");sl.disabled=true;if(ok)pts+=10});
+    const trapAvoided=!slots.some(f=>f.i===-1);if(trapAvoided)pts+=10;award(pts,50);
+    pts>=40?sfx.ok():sfx.no();
+    if(pts<50)S.mist.push({st:CUR.st.title,q:"Vision Bridge: "+B.asset,y:"fragments out of order"+(trapAvoided?"":" + used the trap"),c:"What → How big → Who benefits → Vision link"});save();
+    $("#chk",el).disabled=true;$("#clr",el).disabled=true;pool.querySelectorAll("button").forEach(b=>b.disabled=true);
+    const full=B.parts.join(" ").replace(/…\s*…/g," ").replace(/…/g,"");
+    $("#res",el).innerHTML=`<div class="fb ${pts===50?"ok":"no"}"><b>${pts}/50.</b> ${trapAvoided?"You left out the trap.":"You used the trap fragment."} <span class="muted">${B.trapWhy}</span></div>
+      <div class="stack" style="margin-top:14px;gap:10px"><div class="eyebrow">The model briefing · read it aloud in under 30 seconds</div><div class="script">${B.parts.map((p,i)=>`<mark>${MOVES[i]}:</mark> ${p}`).join(" ")}</div>
+      <div class="row" style="justify-content:space-between"><button class="btn ghost" id="lis">Listen to the model</button><button class="btn gold" id="nb">Continue →</button></div></div>`;
+    $("#lis",el).onclick=()=>speak(full);$("#nb",el).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}done()};
+  };
+  drawPool();drawSlots();
+}
+
+/* ABC: classify, then respond */
+function abc(items,done){
+  const s=stage();s.innerHTML="";let k=0;const box=h('<div class="qcard fade-in"></div>');s.appendChild(box);
+  function show(){
+    const it=items[k];let stepTwo=false;
+    box.innerHTML=`<div class="qtop"><span class="mono small muted">Visitor ${k+1}/${items.length}</span><div class="qbar"><i style="width:${k/items.length*100}%"></i></div></div>
+      <div class="msg"><span class="av" style="background:#C9B8F0">${it.who.split(" ").map(w=>w[0]).join("").slice(0,2)}</span><div class="bub"><span class="who">${it.who}</span><span style="font-size:18px;font-family:var(--f-display);font-weight:700">${it.q}</span></div></div>
+      <div style="margin-top:16px"><div class="ctx">Step 1 · What type of question is this?</div><div class="opts" id="t1" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${QTYPES.map((t,i)=>`<button class="opt" data-i="${i}"><span>${t}</span></button>`).join("")}</div></div>
+      <div id="t2wrap"></div>`;
+    box.querySelectorAll("#t1 .opt").forEach(b=>b.onclick=e=>{
+      const i=+b.dataset.i,ok=i===it.type;award(ok?5:0,5);ok?sfx.ok():sfx.no();if(ok)pop("+5",e.clientX,e.clientY);
+      box.querySelectorAll("#t1 .opt").forEach(x=>{x.disabled=true;const v=+x.dataset.i;if(v===it.type)x.classList.add("right");else if(v===i)x.classList.add("wrong")});
+      const ord=shuffle(it.o.map((t,i)=>({t,i})));
+      $("#t2wrap",box).innerHTML=`<div style="margin-top:18px"><div class="ctx">Step 2 · Choose the best answer (ABC: Acknowledge · Bridge · Communicate the facts)</div><div class="opts" id="t2">${ord.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABC"[j]}</span><span>${o.t}</span></button>`).join("")}</div></div><div id="fbx"></div>`;
+      box.querySelectorAll("#t2 .opt").forEach(b2=>b2.onclick=e2=>{
+        const j=+b2.dataset.i,ok2=j===it.a;award(ok2?10:0,10);ok2?sfx.ok():sfx.no();if(ok2)pop("+10",e2.clientX,e2.clientY);
+        if(!ok2){S.mist.push({st:CUR.st.title,q:it.q,y:strip(it.o[j]),c:strip(it.o[it.a])});save()}
+        box.querySelectorAll("#t2 .opt").forEach(x=>{x.disabled=true;const v=+x.dataset.i;if(v===it.a)x.classList.add("right");else if(v===j)x.classList.add("wrong")});
+        $("#fbx",box).innerHTML=`<div class="fb ${ok2?"ok":"no"}"><b>${QTYPES[it.type]} question.</b> ${it.why}</div><div class="next"><button class="btn gold" id="nq">${k<items.length-1?"Next visitor":"Continue"} →</button></div>`;
+        $("#nq",box).onclick=()=>{k++;k<items.length?show():done()};
+      });
+    });
+  }
+  show();
+}
+
+/* Boss engine */
+function boss(done){
+  const s=stage();s.innerHTML="";
+  const stg=bossStages(S.disc);let k=0,cred=50,conf=50,inv=0,crit={sign:0,num:0,abc:0},okMoves=0,pts=0;const T=180;let left=T;const t0=Date.now();
+  const me=DISC[S.disc];const picked=[];
+  const el=h(`<div class="stage fade-in">
+    <div class="panel"><div class="infohead"><h3>Site office · 10:05</h3><span class="mono small muted" id="bk">Step 1/${stg.length}</span></div><div class="chat" id="chat"></div><div id="ch" style="margin-top:14px"></div></div>
+    <div class="stack">
+      <div class="panel"><div class="eyebrow">Briefing clock</div><div class="clock" id="clk">3:00</div><p class="small muted" style="margin:6px 0 0">Success criterion: under 3 minutes. Finishing early earns a time bonus.</p></div>
+      <div class="panel"><div class="meter"><div class="lab"><span>Your credibility</span><span class="mono" id="mc">50</span></div><div class="bar"><i id="bc" style="width:50%;background:var(--gold)"></i></div></div>
+        <div class="meter" style="margin:0"><div class="lab"><span>Investor confidence</span><span class="mono" id="mi">50</span></div><div class="bar"><i id="bi" style="width:50%;background:var(--sky)"></i></div></div></div>
+      <div class="panel"><div class="eyebrow" style="margin-bottom:10px">Success criteria · Card A</div><ul class="crit" id="crit">
+        <li id="c1"><span class="dot"></span>Signpost your structure in the first 15 seconds</li>
+        <li id="c2"><span class="dot"></span>All four Bridge moves</li>
+        <li id="c3"><span class="dot"></span>At least one number with a unit</li>
+        <li id="c4"><span class="dot"></span>ABC used at least twice</li>
+        <li id="c5"><span class="dot"></span>No invented facts</li>
+        <li id="c6"><span class="dot"></span>Under 3 minutes</li></ul></div>
+    </div></div>`);
+  s.appendChild(el);
+  const chat=$("#chat",el);
+  function add(w,x,cls){const ini=w==="coach"?"⚑":w==="me"?me.ini:w.replace("Mr. ","").replace("Ms. ","").slice(0,2).toUpperCase();
+    const bg=w==="me"?me.col:w==="coach"?"transparent":"#C9B8F0";
+    chat.appendChild(h(`<div class="msg ${cls||""} fade-in"><span class="av" style="background:${bg};${w==="coach"?"border:1px dashed var(--line);color:var(--gold)":""}">${ini}</span><div class="bub"><span class="who">${w==="me"?me.who+" (you)":w==="coach"?"Coach":w}</span>${x}</div></div>`));chat.scrollTop=chat.scrollHeight}
+  const iv=setInterval(()=>{left=T-Math.floor((Date.now()-t0)/1000);const L=Math.max(0,left);$("#clk",el).textContent=Math.floor(L/60)+":"+String(L%60).padStart(2,"0");if(left<=20&&left>0){$("#clk",el).style.color="var(--bad)"}},500);timers.push(iv);
+  function meters(){cred=Math.max(0,Math.min(100,cred));conf=Math.max(0,Math.min(100,conf));$("#mc",el).textContent=cred;$("#bc",el).style.width=cred+"%";$("#mi",el).textContent=conf;$("#bi",el).style.width=conf+"%"}
+  function mark(id,y){const li=$("#"+id,el);li.className=y?"y":"n";$(".dot",li).textContent=y?"✓":"✕"}
+  function step(){
+    const st=stg[k];$("#bk",el).textContent="Step "+(k+1)+"/"+stg.length+" · "+st.t;
+    st.say.forEach(m=>add(m.w,m.x,m.w==="coach"?"coach":""));
+    const ord=shuffle(st.o.map((o,i)=>({...o,i})));
+    $("#ch",el).innerHTML=`<div class="ctx">Your move</div><div class="opts">${ord.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABC"[j]}</span><span>${o.x}</span></button>`).join("")}</div>`;
+    $("#ch",el).querySelectorAll(".opt").forEach(b=>b.onclick=e=>{
+      const o=st.o[+b.dataset.i];add("me",o.x,"me");picked.push({t:st.t,x:o.x,ok:!!o.ok});
+      cred+=o.c;conf+=Math.round(o.c*.8);if(o.inv)inv++;meters();
+      if(o.ok){pts+=15;sfx.ok();pop("+15",e.clientX,e.clientY);if(o.crit)crit[o.crit]++;if(k>=1&&k<=3)okMoves++}else{sfx.no();S.mist.push({st:CUR.st.title,q:"Boss · "+st.t,y:strip(o.x),c:strip(st.o[0].x)});save()}
+      add("coach",(o.ok?"✓ ":"✕ ")+o.fb,"coach");
+      if(k===0)mark("c1",!!crit.sign);
+      if(k===1)mark("c3",!!crit.num);
+      if(k===3)mark("c2",okMoves===3);
+      $("#ch",el).innerHTML="";k++;
+      setTimeout(()=>{if(k<stg.length)step();else end()},550);
+    });
+  }
+  function end(){
+    stopTimers();const used=Math.round((Date.now()-t0)/1000);const under=used<=T;
+    mark("c4",crit.abc>=2);mark("c5",inv===0);mark("c6",under);
+    const met=[!!crit.sign,okMoves===3,!!crit.num,crit.abc>=2,inv===0,under].filter(Boolean).length;
+    const tb=under?Math.min(20,Math.round((T-used)/6)):0;
+    award(pts+tb+met*5,stg.length*15+20+30);
+    const invest=conf>=80&&inv===0;
+    add(invest?"Mr. Park":"Ms. Hartmann",invest?"Thank you. That was clear, honest and specific. We would like to discuss investing in WAHAT.":"Thank you. We need more confidence in the figures before we commit. Please send us the verified data.");
+    invest?(sfx.win(),confetti()):sfx.no();
+    const script=picked.filter(p=>!/Tough|Interruption/.test(p.t)).map(p=>p.x).join(" ");
+    $("#ch",el).innerHTML=`<div class="fb ${invest?"ok":"no"}"><b>${invest?"The delegation wants to invest.":"The delegation is not convinced yet."}</b> Briefing time ${Math.floor(used/60)}:${String(used%60).padStart(2,"0")} · ${met}/6 success criteria · credibility ${cred}/100${tb?" · time bonus +"+tb:""}.</div>
+      <div class="stack" style="margin-top:14px;gap:10px"><div class="eyebrow">Your briefing, as you gave it</div><div class="script">${script}</div>
+      <p class="small muted" style="margin:0">Perform step: stand up and deliver this to a partner in under 3 minutes. Partner B asks one sceptical and one confidential question; partner C scores you on the six criteria.</p>
+      <div class="row" style="justify-content:space-between"><button class="btn ghost" id="lis">Listen to your briefing</button><div class="row"><button class="btn ghost" id="again">Replay the visit</button><button class="btn gold" id="fin">Finish station →</button></div></div></div>`;
+    $("#lis",el).onclick=()=>speak(strip(script));$("#again",el).onclick=()=>{CUR.score=0;CUR.max=0;$("#stScore").textContent=0;boss(done)};$("#fin",el).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}done()};
+  }
+  step();
+}
+
+/* =========================================================
+   INFOGRAPHICS
+   ========================================================= */
+function igNumbers(){
+  return `<div class="panel"><div class="infohead"><h3>Why this course, why now</h3><span class="eyebrow">Briefing 1 of 3</span></div>
+  <div class="tiles alt">
+    <div class="tile"><div class="big">25%</div><p>Saudization quota for engineering roles in private firms with 5+ engineers (since July 2024)</p><small>HRSD; Deloitte summary</small></div>
+    <div class="tile"><div class="big">39%</div><p>of workers' core skills expected to change or become outdated, 2025–2030</p><small>WEF Future of Jobs 2025</small></div>
+    <div class="tile"><div class="big">56%</div><p>of the money at risk on projects is put at risk by ineffective communication</p><small>PMI Pulse of the Profession</small></div>
+    <div class="tile"><div class="big">48%</div><p>of construction rework is caused by poor project data and miscommunication</p><small>FMI / Autodesk</small></div>
+    <div class="tile" style="grid-column:span 2;display:flex;align-items:center"><p style="font-size:16px;margin:0">The Kingdom has plenty of engineers who can calculate. Projects need more who can <b style="color:var(--gold2)">convince, coordinate and lead in English.</b></p></div>
+  </div></div>
+  <div class="panel"><div class="infohead"><h3>The Kingdom you are building, in six numbers</h3><span class="eyebrow">Briefing 2 of 3</span></div>
+  <div class="tiles">
+    <div class="tile"><div class="big">93%</div><p>of Vision 2030 KPIs met or exceeded (2025 annual reporting)</p></div>
+    <div class="tile"><div class="big">≈7%</div><p>Saudi unemployment: a 2030 target reached early (above 12% before 2016)</p></div>
+    <div class="tile"><div class="big">35%</div><p>women's workforce participation in 2026, up from about 21% a decade earlier</p></div>
+    <div class="tile"><div class="big">40M+</div><p>visits expected at World Expo 2030 Riyadh (1 Oct 2030 – 31 Mar 2031)</p></div>
+    <div class="tile"><div class="big">15</div><p>stadium venues in the FIFA World Cup 2034 bid plan, 11 of them new</p></div>
+    <div class="tile"><div class="big">130 GW</div><p>renewable capacity planned by 2030, for 50% of electricity from renewables</p></div>
+  </div><div class="src">Sources: Vision 2030 annual reporting (via Andersen summary, 2026); BIE (Expo 2030); MEED (FIFA 2034 venues); Climate Scorecard 2026 (renewables).</div></div>
+  <div class="panel"><div class="infohead"><h3>The milestones that will test your English</h3><span class="eyebrow">Briefing 3 of 3</span></div>
+  <div class="scroll-x">${timelineSVG()}</div>
+  <p class="small" style="margin:10px 0 0;color:var(--mint)"><b style="color:var(--gold2)">Communication point:</b> big events mean fixed deadlines, international scrutiny and media attention. Clear English protects the schedule.</p>
+  <div class="src">Sources: Gulf News (Riyadh Metro, Oct 2026); Semafor (renewables, Apr 2026); MEED; BIE; Saudi Green Initiative.</div></div>`;
+}
+function timelineSVG(){
+  const ev=[["2016","Vision 2030 launched","Diversification, quality of life"],["2024","Riyadh Metro opens","Six lines; 300M+ passengers by Oct 2026"],["2025","12.3 GW renewables","Capacity up 87% in one year"],["2026","You are here","Event projects take priority"],["2030","Expo 2030 Riyadh","Vision targets due; 40M+ visits"],["2034","FIFA World Cup","15 venues; final at King Salman Stadium"],["2060","Net zero target","Saudi Green Initiative"]];
+  const W=1000,x0=105,x1=W-105,step=(x1-x0)/(ev.length-1);
+  return `<svg viewBox="0 0 ${W} 230" width="100%" style="min-width:800px;display:block" role="img" aria-label="Timeline 2016 to 2060">
+    <line x1="${x0}" y1="110" x2="${x1}" y2="110" stroke="#E3B95A" stroke-opacity=".5" stroke-width="2"/>
+    ${ev.map((e,i)=>{const x=x0+i*step,up=i%2===0,now=e[0]==="2026";return `
+      <circle cx="${x}" cy="110" r="${now?11:7}" fill="${now?"#E3B95A":"#0B2C23"}" stroke="#E3B95A" stroke-width="2"/>
+      ${now?`<circle cx="${x}" cy="110" r="18" fill="none" stroke="#E3B95A" stroke-opacity=".35"/>`:""}
+      <line x1="${x}" y1="${up?96:124}" x2="${x}" y2="${up?70:150}" stroke="#E3B95A" stroke-opacity=".35"/>
+      <text x="${x}" y="${up?30:172}" text-anchor="middle" fill="#E3B95A" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">${e[0]}</text>
+      <text x="${x}" y="${up?48:190}" text-anchor="middle" fill="#EAF3EE" font-family="Cairo, sans-serif" font-size="14" font-weight="700">${e[1]}</text>
+      <text x="${x}" y="${up?64:206}" text-anchor="middle" fill="#9DBDB0" font-family="Tajawal, sans-serif" font-size="11.5">${e[2]}</text>`}).join("")}
+  </svg>`;
+}
+function igPillars(){
+  return `<div class="panel"><div class="infohead"><h3>The Vision on one screen: three pillars, one direction</h3><span class="eyebrow">What each pillar means for an engineer</span></div>
+  <div class="pillars">
+    <div class="pil"><div class="cap" style="background:#E3B95A">A Vibrant Society</div><div class="body"><span>Quality of life: homes, parks, transport, culture, heritage, sport and health.</span><span><b>Engineers build:</b> metro lines, housing communities, stadiums, heritage districts.</span><span><b>Targets:</b> 70% Saudi home ownership; 150 million tourism visits a year by 2030.</span></div></div>
+    <div class="pil"><div class="cap" style="background:#7CC6E8">A Thriving Economy</div><div class="body"><span>Diversification beyond oil: local industry, tourism, logistics, mining and renewables.</span><span><b>Engineers build:</b> factories, ports, solar and wind plants, data centres.</span><span><b>Targets:</b> 50% of electricity from renewables; unemployment at 7% (already reached).</span></div></div>
+    <div class="pil"><div class="cap" style="background:#A9EBC8">An Ambitious Nation</div><div class="body"><span>Effective, transparent, digital government and an engaged society.</span><span><b>Engineers deliver:</b> digital permitting, smart cities, efficient public spending.</span><span><b>Results:</b> digital services such as Absher (about 28.7 million users) and Tawakkalna.</span></div></div>
+  </div>
+  <div class="small muted" style="margin-top:14px">Delivered through <b style="color:var(--gold2)">Vision Realization Programs (VRPs)</b>:</div>
+  <div class="vrp"><span>National Transformation</span><span>Quality of Life</span><span>Housing</span><span>NIDLP (industry and logistics)</span><span>Human Capability Development</span><span>PIF Program</span></div></div>`;
+}
+function igGiga(){
+  const pts=[["NEOM",120,70,"Northwest · Tabuk"],["Red Sea Global",150,160,"Red Sea coast"],["Qiddiya",300,165,"Near Riyadh"],["Diriyah",345,138,"Riyadh"],["New Murabba",372,168,"Downtown Riyadh"],["ROSHN",470,95,"Nationwide"]];
+  return `<div class="panel"><div class="infohead"><h3>The project landscape · accurate in 2026</h3><span class="eyebrow">Schematic, not to scale</span></div>
+  <div class="grid2" style="align-items:center">
+    <div class="scroll-x"><svg viewBox="0 0 560 260" width="100%" style="min-width:420px;display:block" role="img" aria-label="Schematic radar of giga-projects">
+      ${[60,110,160].map(r=>`<circle cx="330" cy="150" r="${r}" fill="none" stroke="#E3B95A" stroke-opacity=".14"/>`).join("")}
+      <line x1="330" y1="0" x2="330" y2="260" stroke="#E3B95A" stroke-opacity=".1"/><line x1="100" y1="150" x2="560" y2="150" stroke="#E3B95A" stroke-opacity=".1"/>
+      <text x="40" y="250" fill="#6E9486" font-family="JetBrains Mono" font-size="11">WEST · RED SEA</text><text x="470" y="250" fill="#6E9486" font-family="JetBrains Mono" font-size="11">EAST</text>
+      ${pts.map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="7" fill="#E3B95A"/><circle cx="${p[1]}" cy="${p[2]}" r="13" fill="none" stroke="#E3B95A" stroke-opacity=".4"/><text x="${p[1]+16}" y="${p[2]-2}" fill="#EAF3EE" font-family="Cairo" font-weight="700" font-size="14">${p[0]}</text><text x="${p[1]+16}" y="${p[2]+13}" fill="#9DBDB0" font-family="Tajawal" font-size="11">${p[3]}</text>`).join("")}
+      <rect x="318" y="96" width="24" height="24" transform="rotate(45 330 108)" fill="none" stroke="#7CC6E8"/><text x="300" y="86" fill="#7CC6E8" font-family="JetBrains Mono" font-size="11">WAHAT (north Riyadh)</text>
+    </svg></div>
+    <div class="stack" style="gap:10px">
+      <div class="scenario"><b>Professional rule.</b> Before quoting giga-project figures, check the latest official update. Several projects were rescoped in 2025–26. Old marketing numbers damage your credibility.</div>
+      <p class="small muted" style="margin:0">Study the six projects. In the challenge you will match each one to its current description, then judge claims as current or outdated.</p>
+    </div></div>
+  <div class="grid3" style="margin-top:14px">${GIGA.map(g=>`<div class="tile"><b style="font-family:var(--f-display);color:var(--gold2)">${g.t}</b><p>${g.d}</p></div>`).join("")}</div>
+  <div class="src">Sources: AGBI (Jul 2026); Invest Riyadh giga-project FAQ (Mar 2026); MEED; Vision 2030 programme pages.</div></div>`;
+}
+function igTerms(){
+  return `<div class="panel"><div class="infohead"><h3>Nine Vision terms every engineer must use correctly</h3><span class="eyebrow">Study for 60 seconds</span></div>
+  <div class="grid3">${TERMS.map(t=>`<div class="tile"><div class="row" style="justify-content:space-between;gap:6px"><b style="font-family:var(--f-display);color:var(--gold2)">${t.t}</b><span dir="rtl" lang="ar" class="small muted">${t.ar}</span></div><p>${t.d}</p><button class="iconbtn" style="margin-top:8px" data-say="${esc(t.t)}">Hear it</button></div>`).join("")}</div>
+  <p class="small muted" style="margin:12px 0 0">Each one comes up in client meetings, tenders and interviews.</p></div>`;
+}
+function igBridge(){
+  const d=S.disc;const B=BRIDGE[d];
+  const col=["#E3B95A","#F2D592","#7CC6E8","#A9EBC8"];
+  return `<div class="panel"><div class="infohead"><h3>The Vision Bridge: link any project to national goals</h3><span class="eyebrow">Four moves</span></div>
+  <div class="scroll-x"><svg viewBox="0 0 980 200" width="100%" style="min-width:720px;display:block" role="img" aria-label="Vision Bridge: What, How big, Who benefits, Vision link">
+    <path d="M20 150 Q 130 40 245 150 Q 357 40 490 150 Q 600 40 735 150 Q 845 40 960 150" fill="none" stroke="#E3B95A" stroke-width="3"/>
+    <line x1="10" y1="150" x2="970" y2="150" stroke="#E3B95A" stroke-width="5"/>
+    ${[0,1,2,3].map(i=>{const x=20+i*245+112;return `<circle cx="${x}" cy="72" r="22" fill="${col[i]}"/><text x="${x}" y="79" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="20" fill="#10241D">${i+1}</text>
+      <text x="${x}" y="178" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="14" fill="${col[i]}">${MOVES[i]}</text>
+      <text x="${x}" y="196" text-anchor="middle" font-family="Tajawal" font-size="12" fill="#9DBDB0">${["Name the asset in plain words","One or two numbers that show scale","Name the people, not the building","Name the goal or programme"][i]}</text>`}).join("")}
+    <text x="20" y="30" font-family="Tajawal" font-size="13" fill="#9DBDB0">TECHNICAL DESCRIPTION</text><text x="960" y="30" text-anchor="end" font-family="Tajawal" font-size="13" fill="#9DBDB0">STRATEGIC MESSAGE</text>
+  </svg></div>
+  <div class="eyebrow" style="margin-top:14px">Your discipline · ${B.asset}</div>
+  <div class="script" style="margin-top:8px">${B.parts.map((p,i)=>`<mark>${MOVES[i]}:</mark> ${p}`).join(" ")}</div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="lisB">Listen to the model</button><span class="small muted">In the challenge you rebuild all three disciplines' briefings from shuffled fragments.</span></div></div>`;
+}
+function igClinic(){
+  // Renewables chart: end-2024 ≈ 6.6 GW (derived from 87% growth), 2025 12.3 GW, 2030 plan 130 GW
+  const W=600,H=300,pl=60,pb=40,pt=20,ch=H-pb-pt,max=140,y=v=>pt+ch-(v/max)*ch;
+  const bars=[["End-2024",6.6,"#7CC6E8","≈ 6.6 GW*"],["2025",12.3,"#E3B95A","12.3 GW"],["2030 plan",130,"none","130 GW"]];
+  const bw=90,gap=(W-pl-20-bw*3)/3;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:420px;display:block" role="img" aria-label="Renewable capacity: about 6.6 GW end-2024, 12.3 GW in 2025, 130 GW planned for 2030">
+    ${[0,35,70,105,140].map(v=>`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#DCEBE4" stroke-opacity=".08"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#9DBDB0">${v}</text>`).join("")}
+    <text x="14" y="${pt+ch/2}" transform="rotate(-90 14 ${pt+ch/2})" text-anchor="middle" font-family="Tajawal" font-size="12" fill="#9DBDB0">GW</text>
+    ${bars.map((b,i)=>{const x=pl+gap/2+i*(bw+gap);return `<rect x="${x}" y="${y(b[1])}" width="${bw}" height="${y(0)-y(b[1])}" fill="${b[2]==="none"?"rgba(227,185,90,.08)":b[2]}" ${b[2]==="none"?'stroke="#E3B95A" stroke-dasharray="6 4"':""} rx="4"/>
+      <text x="${x+bw/2}" y="${y(b[1])-8}" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="15" fill="#EAF3EE">${b[3]}</text>
+      <text x="${x+bw/2}" y="${H-14}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#9DBDB0">${b[0]}</text>`}).join("")}
+    <path d="M ${pl+gap/2+bw+gap+bw+8} ${y(12.3)} C ${pl+gap/2+2*(bw+gap)-30} ${y(12.3)}, ${pl+gap/2+2*(bw+gap)-30} ${y(70)}, ${pl+gap/2+2*(bw+gap)-6} ${y(70)}" fill="none" stroke="#F2846F" stroke-width="2" marker-end="url(#ah)"/>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#F2846F"/></marker></defs>
+    <text x="${pl+gap/2+bw+gap+bw/2}" y="${y(70)-6}" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="14" fill="#F2846F">The gap: ≈ ×10</text>
+    <text x="${pl+gap/2+bw/2+50}" y="${y(30)}" text-anchor="middle" font-family="Tajawal" font-size="13" fill="#7CC6E8">+87% in one year</text>
+  </svg>`;
+  return `<div class="panel"><div class="infohead"><h3>Renewables: strong growth, long road to the 2030 target</h3><span class="eyebrow">Describing progress against a target</span></div>
+  <div class="grid2" style="align-items:center"><div class="scroll-x">${svg}</div>
+   <div class="stack" style="gap:8px"><div class="eyebrow">Say it like a professional</div>
+   <ul class="crit"><li class="y"><span class="dot">✓</span>Capacity nearly doubled in 2025, rising by 87% to about 12.3 GW.</li><li class="y"><span class="dot">✓</span>Renewables supplied around 12% of electricity in 2025.</li><li class="y"><span class="dot">✓</span>The 2030 plan is roughly ten times today's capacity.</li><li class="y"><span class="dot">✓</span>There is still a significant gap between current capacity and the target.</li><li class="n"><span class="dot">✕</span>Avoid: “We are very good in renewables.” Too vague; not verifiable.</li></ul></div></div>
+  <div class="src">Sources: Semafor (Apr 2026); Climate Scorecard (Jul 2026). *The end-2024 value is derived from the reported 87% growth.</div></div>
+  <div class="panel"><div class="infohead"><h3>Phrase bank: impact, alignment and progress</h3><span class="eyebrow">Hedging is professional, not weak</span></div>
+  <div class="grid3">
+    <div class="tile"><b style="font-family:var(--f-display);color:var(--gold2)">Linking to the Vision</b><p>This project directly supports the Quality of Life Program by…<br>It is fully aligned with the Kingdom's target of…<br>One of its key contributions to Vision 2030 is…</p></div>
+    <div class="tile"><b style="font-family:var(--f-display);color:var(--gold2)">Projecting with care</b><p>The plant is expected to / projected to reduce…<br>Once complete, the station will serve an estimated…<br>Based on current design figures, we anticipate…<br>Subject to final approval, the next phase is due in…</p></div>
+    <div class="tile"><b style="font-family:var(--f-display);color:var(--gold2)">Progress vs target</b><p>We are on track to meet the 2027 milestone.<br>We are slightly behind schedule on…, mainly because…<br>We have already exceeded our localisation target.<br>There is a gap of about six weeks, which we plan to close by…</p></div>
+  </div><p class="small" style="margin:12px 0 0;color:var(--mint)">Use <b style="color:var(--gold2)">will</b> only for what is contractually certain. Use <b style="color:var(--gold2)">is expected to</b> for forecasts.</p></div>`;
+}
+function igABC(){
+  return `<div class="panel"><div class="infohead"><h3>The ABC move for tough questions</h3><span class="eyebrow">Acknowledge · Bridge · Communicate</span></div>
+  <div class="scroll-x"><svg viewBox="0 0 900 130" width="100%" style="min-width:640px;display:block" role="img" aria-label="ABC: Acknowledge, Bridge, Communicate the facts">
+    ${[["A","ACKNOWLEDGE","“That's a fair question.”","#E3B95A"],["B","BRIDGE","“What gives us confidence is…”","#7CC6E8"],["C","COMMUNICATE","Facts: number, unit, source","#A9EBC8"]].map((s,i)=>{const x=20+i*300;return `<path d="M${x} 20 h240 l30 45 l-30 45 h-240 ${i?"l30 -45 z":"z"}" fill="${s[3]}" fill-opacity=".14" stroke="${s[3]}"/>
+      <text x="${x+(i?52:30)}" y="62" font-family="Cairo" font-weight="900" font-size="34" fill="${s[3]}">${s[0]}</text>
+      <text x="${x+(i?92:70)}" y="56" font-family="JetBrains Mono" font-weight="700" font-size="13" fill="${s[3]}">${s[1]}</text>
+      <text x="${x+(i?92:70)}" y="78" font-family="Tajawal" font-size="13" fill="#EAF3EE">${s[2]}</text>`}).join("")}
+  </svg></div>
+  <div class="scroll-x" style="margin-top:12px"><table class="t"><thead><tr><th>Type of question</th><th>Example</th><th>Your move</th><th>Model opening</th></tr></thead><tbody>
+    <tr><td><b>Sceptical</b></td><td>“Isn't this project too ambitious?”</td><td>Acknowledge, then give evidence</td><td class="strong">“It is ambitious. What gives us confidence is that the structure is already 40% complete…”</td></tr>
+    <tr><td><b>You don't know</b></td><td>“What is the total project cost?”</td><td>Admit it and commit to a verified answer</td><td class="strong">“I don't want to give you an inaccurate figure. I'll confirm it with our commercial team today.”</td></tr>
+    <tr><td><b>Confidential</b></td><td>“How much are you paying the JV?”</td><td>Decline politely; offer what you can share</td><td class="strong">“Contract values are confidential, but I can tell you about the scope and the schedule.”</td></tr>
+    <tr><td><b>Loaded / hostile</b></td><td>“Aren't these projects a waste of money?”</td><td>Stay calm; reframe to your facts</td><td class="strong">“I understand that concern. For this project, the transport demand studies show…”</td></tr>
+  </tbody></table></div>
+  <div class="fb no" style="margin-top:12px"><b>Never:</b> guess a number, criticise national policy, or say “no comment”. Silence reads as hiding something.</div></div>`;
+}
+function igBoss(){
+  const d=DISC[S.disc];
+  return `<div class="panel"><div class="infohead"><h3>The delegation visit · your version</h3><span class="eyebrow">Boss level</span></div>
+  <div class="grid2">
+    <div class="stack" style="gap:12px">
+      <div class="scenario">Site office, 10:05. <b>Mr. Park</b> (investor) and <b>Ms. Hartmann</b> (fund manager) stand at the 3D model. The Project Director is stuck in traffic. You are <b>${d.who}</b>, ${d.label.toLowerCase()} engineer. You have <b>three minutes</b>.</div>
+      <div class="row" style="flex-wrap:nowrap"><span class="av" style="background:#C9B8F0">PA</span><div><b style="font-family:var(--f-display)">Mr. Park</b><div class="small muted">Investor. Has read that giga-projects are being scaled back.</div></div></div>
+      <div class="row" style="flex-wrap:nowrap"><span class="av" style="background:#C9B8F0">HA</span><div><b style="font-family:var(--f-display)">Ms. Hartmann</b><div class="small muted">Fund manager. Cares about local content and verified numbers.</div></div></div>
+      <div class="row" style="flex-wrap:nowrap"><span class="av" style="background:${d.col}">${d.ini}</span><div><b style="font-family:var(--f-display)">${d.who} (you)</b><div class="small muted">${d.role}</div></div></div>
+    </div>
+    <div class="stack" style="gap:10px"><div class="eyebrow">How you will be judged</div>
+      <ul class="crit"><li><span class="dot">1</span>Signpost your structure in the first 15 seconds</li><li><span class="dot">2</span>All four Bridge moves</li><li><span class="dot">3</span>At least one number with a unit</li><li><span class="dot">4</span>ABC used at least twice</li><li><span class="dot">5</span>No invented facts</li><li><span class="dot">6</span>Under 3 minutes</li></ul>
+      <p class="small muted" style="margin:0">Two meters react to every sentence: <b style="color:var(--gold2)">your credibility</b> and <b style="color:var(--sky)">investor confidence</b>. Reach 80+ confidence with no invented facts and the delegation will want to invest.</p></div>
+  </div></div>`;
+}
+
+/* =========================================================
+   STATION BUILDERS
+   ========================================================= */
+const BUILD={
+  s1(){const P=["Infographic","Recall"];setSteps(P,0);learnThen(igNumbers(),"I've studied the numbers",()=>{setSteps(P,1);mcq(shuffle(S1_Q),()=>{setSteps(P,2);finishStation()},"Figure")})},
+  s2(){const P=["Infographic","Pillar sort","VRP match"];setSteps(P,0);learnThen(igPillars(),"Start sorting",()=>{setSteps(P,1);sorter({title:"Drop each item into its pillar",bins:PILLARS,cards:S2_CARDS},()=>{setSteps(P,2);mcq(shuffle(S2_Q),()=>{setSteps(P,3);finishStation()},"Programme")})})},
+  s3(){const P=["Infographic","Radar match","Current or outdated?"];setSteps(P,0);learnThen(igGiga(),"Start the radar",()=>{setSteps(P,1);matcher({title:"Match each giga-project to its 2026 scope",hint:"Tap a project on the left, then its description on the right.",pairs:GIGA},()=>{setSteps(P,2);mcq(S3_Q,()=>{setSteps(P,3);finishStation()},"Claim")})})},
+  s4(){const P=["Glossary","Memory match","Use it on site"];setSteps(P,0);learnThen(igTerms(),"Start the memory game",()=>{setSteps(P,1);memory(TERMS,()=>{setSteps(P,2);mcq(shuffle(S4_Q),()=>{setSteps(P,3);finishStation()},"Sentence")})});
+    document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say))},
+  s5(){const P=["Infographic","Bridge 1","Bridge 2","Bridge 3","Which move?"];setSteps(P,0);
+    const order=[S.disc].concat(Object.keys(BRIDGE).filter(k=>k!==S.disc));
+    learnThen(igBridge(),"Start building",()=>{let r=0;(function nb(){if(r<3){setSteps(P,r+1);bridge(order[r],()=>{r++;nb()},r+1,3)}else{setSteps(P,4);mcq(shuffle(S5_Q),()=>{setSteps(P,5);finishStation()},"Fragment")}})()});
+    const l=$("#lisB");if(l)l.onclick=()=>speak(BRIDGE[S.disc].parts.join(" ").replace(/…/g," "))},
+  s6(){const P=["Infographic","Clinic"];setSteps(P,0);learnThen(igClinic(),"Open the clinic",()=>{setSteps(P,1);mcq(S6_Q,()=>{setSteps(P,2);finishStation()},"Case")})},
+  s7(){const P=["Infographic","Visitors"];setSteps(P,0);learnThen(igABC(),"Meet the visitors",()=>{setSteps(P,1);abc(shuffle(S7),()=>{setSteps(P,2);finishStation()})})},
+  s8(){const P=["Brief","Delegation visit"];setSteps(P,0);learnThen(igBoss(),"Start the 3-minute clock",()=>{setSteps(P,1);boss(()=>{setSteps(P,2);finishStation()})})}
+};
+
+/* =========================================================
+   DEBRIEF + CERTIFICATE
+   ========================================================= */
+function renderDebrief(){
+  stopAll();$("#mapBtn").hidden=false;hud();window.scrollTo(0,0);
+  const tot=totalPts(),max=STATIONS.reduce((s,x)=>s+((S.res[x.id]||{}).max||0),0),pct=max?Math.round(tot/max*100):0;
+  const allDone=doneCount()===8,cert=allDone&&pct>=70;
+  const C=2*Math.PI*70;
+  const entry={at:Date.now(),pct,pts:tot};
+  if(allDone&&(!S.hist.length||S.hist[S.hist.length-1].pts!==tot)){S.hist.push(entry);if(S.hist.length>12)S.hist.shift();save()}
+  app.innerHTML="";
+  const el=h(`<section class="fade-in">
+    <div class="sthead"><div class="stack" style="gap:6px"><div class="eyebrow">Mission 01 debrief</div><h2>Vision Ambassador: ${allDone?"Mission Complete":"Mission in progress"}</h2></div></div>
+    <div class="grid2">
+      <div class="panel row" style="gap:22px;align-items:center;flex-wrap:wrap">
+        <svg class="ring" viewBox="0 0 170 170" role="img" aria-label="Score ${pct}%"><circle cx="85" cy="85" r="70" fill="none" stroke="#0B2C23" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="#E3B95A" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="88" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="38" fill="#EAF3EE">${pct}%</text><text x="85" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#9DBDB0">${tot} / ${max} pts</text></svg>
+        <div class="stack" style="gap:6px;flex:1;min-width:200px"><b style="font-family:var(--f-display);font-size:20px">${esc(S.name)}</b><span class="muted">${DISC[S.disc].label} engineer · ${doneCount()}/8 stations</span>
+        <span style="color:${cert?"var(--good)":"var(--gold2)"}">${cert?"Certificate unlocked (70%+ across all stations).":allDone?"Score 70% or more to unlock the certificate. Replay any station: your best score counts.":"Finish all eight stations to unlock the badge."}</span></div>
+      </div>
+      <div class="panel row" style="gap:18px;align-items:center;flex-wrap:nowrap">${badgeSVG(allDone)}<div class="stack" style="gap:6px"><div class="eyebrow">Badge ${allDone?"earned":"locked"}</div><b style="font-family:var(--f-display);font-size:22px">Vision Ambassador</b><span class="small muted">Badge 1 of 8 towards the “Vision Communicator” certificate.</span></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><div class="infohead"><h3>Five things to keep</h3></div><ol class="keep">${KEEP.map(k=>`<li>${k}</li>`).join("")}</ol></div>
+      <div class="panel"><div class="infohead"><h3>Station breakdown</h3></div><div class="brk">${STATIONS.map(s=>{const r=S.res[s.id];const p=r&&r.max?Math.round(r.score/r.max*100):0;return `<div class="r"><span>${s.n} · ${s.title.replace("Boss Level: ","")}</span><span class="b"><i style="width:${p}%;background:${p>=70?"var(--gold)":"var(--bad)"}"></i></span><span class="mono small" style="text-align:right">${r?p+"%":"–"}</span></div>`}).join("")}</div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="infohead"><h3>Portfolio challenge</h3><span class="eyebrow">Due before Mission 02</span></div>
+      <p style="margin:0;color:var(--mint)">Record a 3-minute Vision briefing of a real project you know (phone video). Use all four Bridge moves, at least two accurate figures with sources, and answer one tough question you set yourself.</p></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><div class="infohead"><h3>Review your mistakes</h3><span class="mono small muted">${S.mist.length}</span></div>
+        <div class="review">${S.mist.length?S.mist.slice(-40).reverse().map(m=>`<div class="it"><div class="small muted">${esc(m.st)}</div><div>${esc(m.q)}</div><div class="y small">Your answer: ${esc(m.y)}</div><div class="c small">Best answer: ${esc(m.c)}</div></div>`).join(""):'<p class="muted" style="margin:0">No mistakes recorded. Excellent.</p>'}</div></div>
+      <div class="panel stack"><div class="infohead" style="margin:0"><h3>Send your result to the trainer</h3></div>
+        <div class="script mono small" id="sum" style="white-space:pre-wrap">${esc(summary(pct,tot,max))}</div>
+        <div class="row"><button class="btn gold" id="cp">Copy result</button><span class="small muted">Paste it into the class WhatsApp group or an email.</span></div>
+        ${S.hist.length>1?`<div class="eyebrow">Your attempts</div><div class="small mono muted">${S.hist.map(x=>new Date(x.at).toLocaleDateString("en-GB")+" · "+x.pct+"%").join("<br>")}</div>`:""}
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px" id="certP"><div class="infohead"><h3>Your certificate</h3>${cert?"":'<span class="small muted">Locked</span>'}</div><div id="certBox"></div></div>
+    <div class="row" style="margin-top:18px"><button class="btn ghost" id="back">Back to the mission map</button></div>
+    ${foot()}
+  </section>`);
+  app.appendChild(el);
+  if(allDone){sfx.win();confetti()}
+  $("#cp").onclick=()=>{const t=$("#sum").textContent;navigator.clipboard.writeText(t).then(()=>toast("Result copied"),()=>{const r=document.createRange();r.selectNodeContents($("#sum"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selected: press Ctrl+C to copy")})};
+  $("#back").onclick=renderMap;
+  if(cert)buildCert(pct);else $("#certBox").innerHTML='<p class="muted" style="margin:0">Complete all eight stations with an overall score of 70% or more to unlock your printable certificate.</p>';
+}
+function summary(pct,tot,max){
+  return `Module 17 · Mission 01 · Vision Ambassador
+Name: ${S.name}
+Discipline: ${DISC[S.disc].label}
+Score: ${tot}/${max} (${pct}%)
+Stations: ${doneCount()}/8
+${STATIONS.map(s=>{const r=S.res[s.id];return s.n+" "+s.title.replace("Boss Level: ","")+": "+(r?Math.round(r.score/r.max*100)+"% "+"★".repeat(stars(r)):"not done")}).join("\n")}
+Date: ${new Date().toLocaleDateString("en-GB")}`;
+}
+function badgeSVG(on){
+  return `<svg class="badge" viewBox="0 0 150 150" role="img" aria-label="Vision Ambassador badge" style="opacity:${on?1:.35};filter:${on?"none":"grayscale(1)"}">
+    <g transform="translate(75 75)">
+      <rect x="-52" y="-52" width="104" height="104" fill="#0F392E" stroke="#E3B95A" stroke-width="3" transform="rotate(45)"/>
+      <rect x="-52" y="-52" width="104" height="104" fill="none" stroke="#E3B95A" stroke-width="3"/>
+      <circle r="40" fill="#0B2C23" stroke="#F2D592" stroke-width="2"/>
+      <path d="M-24 10 Q-12 -12 0 10 Q12 -12 24 10" fill="none" stroke="#E3B95A" stroke-width="3"/><line x1="-28" y1="10" x2="28" y2="10" stroke="#E3B95A" stroke-width="3"/>
+      <text y="-14" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="12" fill="#F2D592">VISION</text>
+      <text y="28" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="8.5" fill="#DCEBE4">AMBASSADOR</text>
+    </g></svg>`;
+}
+function hijri(d){try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d)}catch(e){return ""}}
+function buildCert(pct){
+  const box=$("#certBox");box.innerHTML='<p class="muted">Preparing your certificate…</p>';
+  const go=()=>{
+    const W=1600,H=1130,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0B3A2E");g.addColorStop(1,"#062019");x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle="rgba(227,185,90,.08)";x.lineWidth=1.2;for(let i=0;i<W;i+=64)for(let j=0;j<H;j+=64){x.save();x.translate(i+32,j+32);x.rotate(Math.PI/4);x.strokeRect(-18,-18,36,36);x.restore()}
+    x.strokeStyle="#E3B95A";x.lineWidth=6;x.strokeRect(40,40,W-80,H-80);x.lineWidth=1.5;x.strokeRect(60,60,W-120,H-120);
+    x.textAlign="center";
+    x.fillStyle="#F2D592";x.font="700 26px Tajawal, sans-serif";x.fillText("البرنامج التدريبي في اللغة الإنجليزية",W/2,140);
+    x.fillStyle="#9DBDB0";x.font="500 22px 'JetBrains Mono', monospace";x.fillText("QITAF HIGHER INSTITUTE TRAINING  ·  PROFESSIONAL QUALIFICATION PROGRAMME",W/2,185);
+    x.fillStyle="#EAF3EE";x.font="900 72px Cairo, sans-serif";x.fillText("Certificate of Achievement",W/2,300);
+    x.fillStyle="#9DBDB0";x.font="400 30px Tajawal, sans-serif";x.fillText("This certifies that",W/2,380);
+    x.fillStyle="#E3B95A";x.font="800 76px Cairo, sans-serif";x.fillText(S.name,W/2,475);
+    x.strokeStyle="rgba(227,185,90,.5)";x.lineWidth=2;x.beginPath();x.moveTo(W/2-420,505);x.lineTo(W/2+420,505);x.stroke();
+    x.fillStyle="#DCEBE4";x.font="400 30px Tajawal, sans-serif";
+    x.fillText(DISC[S.disc].label+" Engineer  ·  has completed Mission 01 of Module 17, Engineering the Vision,",W/2,565);
+    x.fillText("and earned the Vision Ambassador badge with an overall score of "+pct+"%.",W/2,610);
+    x.fillStyle="#F2D592";x.font="800 40px Cairo, sans-serif";x.fillText("VISION AMBASSADOR",W/2,700);
+    x.fillStyle="#9DBDB0";x.font="400 24px Tajawal, sans-serif";x.fillText("Vision 2030 fluency  ·  The Vision Bridge  ·  Briefing international delegations  ·  The ABC move",W/2,745);
+    // badge
+    x.save();x.translate(W/2,860);x.strokeStyle="#E3B95A";x.lineWidth=4;x.strokeRect(-55,-55,110,110);x.rotate(Math.PI/4);x.strokeRect(-55,-55,110,110);x.restore();
+    x.beginPath();x.arc(W/2,860,42,0,Math.PI*2);x.fillStyle="#0B2C23";x.fill();x.strokeStyle="#F2D592";x.lineWidth=2;x.stroke();
+    x.fillStyle="#F2D592";x.font="900 22px Cairo, sans-serif";x.fillText("M01",W/2,868);
+    const d=new Date();
+    x.textAlign="left";x.fillStyle="#9DBDB0";x.font="400 22px Tajawal, sans-serif";
+    x.fillText("Date: "+d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),150,930);
+    const hj=hijri(d);if(hj)x.fillText("Hijri: "+hj,150,965);
+    x.textAlign="right";x.strokeStyle="rgba(220,235,228,.5)";x.beginPath();x.moveTo(W-450,930);x.lineTo(W-150,930);x.stroke();
+    x.fillText("Trainer",W-150,965);
+    x.textAlign="center";x.fillStyle="#6E9486";x.font="400 18px 'JetBrains Mono', monospace";x.fillText("Module 17 · Engineering the Vision · Advanced Communication Skills for Saudi Engineers in the Vision 2030 Era",W/2,1040);
+    const url=c.toDataURL("image/png");
+    box.innerHTML=`<img class="certimg" alt="Certificate of Achievement for ${esc(S.name)}" src="${url}"><div class="row" style="margin-top:12px"><button class="btn gold" id="dl">Download certificate (PNG)</button><button class="btn ghost" id="pr" hidden>Print</button><span class="small muted" id="dlm">On a phone you can also press and hold the image to save it.</span></div>`;
+    let top=true;try{top=window.self===window.top}catch(e){top=false}
+    if(top){$("#pr").hidden=false;$("#pr").onclick=()=>{const w=window.open("");if(w){w.document.write('<img src="'+url+'" style="width:100%" onload="print()">');w.document.close()}else window.print()}}
+    $("#dl").onclick=async()=>{const fn="Vision-Ambassador-"+S.name.replace(/[^A-Za-z0-9]+/g,"-")+".png";
+      try{if(window.claude&&window.claude.use){const dl=await window.claude.use("downloads");if(dl){const blob=await (await fetch(url)).blob();await dl.save({filename:fn,data:blob});toast("Certificate saved");return}}}catch(e){if(e&&e.code==="declined")return}
+      const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove()};
+  };
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
+}
+
+/* boot */
+hud();
+if(S.name&&S.disc)renderMap();else renderHome();
+})();
+</script>
+
+</body>
+</html>
