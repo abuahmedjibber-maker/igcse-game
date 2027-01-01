@@ -426,7 +426,7 @@ window.MISSION = {
           title: "Site office · 16:20",
           meters: ["Your credibility", "Client trust"],
           clock: 210,
-          clockNote: "Under 3.5 minutes in the game = 40 minutes in real life. Finishing early earns a time bonus.",
+          clockNote: "Under 3.5 minutes in the game = 40 minutes in real life. Finishing early earns extra speed points.",
           intro: "Eng. Saad needs a reply about the district cooling plant's delayed commissioning by 17:00. Work through the relay: prompt, run, verify, send, follow-up.",
           criteria: [
             { id: "craft", label: "A full CRAFT prompt (context, role, action, format, tone)" },

@@ -42,7 +42,7 @@ window.MISSION = {
           items: [
             { big: "#1", p: "Psychological safety was the most important factor in team effectiveness in Google's Project Aristotle", small: "Google re:Work, Project Aristotle (2015)" },
             { big: "Top 3", p: "Leadership and social influence: among the core skills employers value most", small: "WEF Future of Jobs Report 2025" },
-            { big: "25%", p: "minimum Saudi share of engineering roles: Saudi engineers increasingly lead mixed teams", small: "HRSD" }
+            { big: "30%", p: "minimum Saudi share of engineering professions in firms with 5+ engineers: Saudi engineers increasingly lead mixed teams", small: "HRSD decision, 2025. Check the current figure at hrsd.gov.sa" }
           ],
           note: "Psychological safety means people can speak up, ask questions and admit mistakes without fear. On a construction site, it saves lives." },
         { type: "scenario", title: "Faisal's first week", text: "Three problems arrive at once: a <b>conflict</b> between the MEP and civil supervisors over the Level 4 hoist, a <b>performance issue</b> with a junior engineer's late reports, and a <b>silence problem</b>: a worker saw a missing guardrail and said nothing. Each one needs a different conversation. This mission gives you a tool for each." },
@@ -62,7 +62,7 @@ window.MISSION = {
           { ctx: "Definition", q: "Psychological safety means people can…", o: ["speak up, ask questions and admit mistakes without fear", "never be criticised by the manager", "work without any rules or deadlines"], why: "It is not about being soft. It is about removing fear so that problems reach the leader early." },
           { ctx: "On site", q: "Why does psychological safety matter more on a construction site than in many offices?", o: ["Because a hazard nobody reports can cost a life", "Because site teams are larger", "Because it is a legal document"], why: "The worker who saw the missing guardrail said nothing. On site, silence can be fatal." },
           { ctx: "Future skills", q: "According to WEF 2025, leadership and social influence is…", o: ["among the top 3 core skills employers value", "a skill only managers need", "becoming less important because of AI"], why: "Leadership and social influence is among the core skills employers value most (WEF Future of Jobs 2025)." },
-          { ctx: "Saudization", q: "Why do Saudi engineers increasingly need to lead mixed, multinational teams?", o: ["The 25% minimum Saudi share of engineering roles puts more Saudis into leadership", "Foreign engineers no longer work in the Kingdom", "Teams now work only in Arabic"], why: "With a 25% minimum Saudi share of engineering roles (HRSD), Saudi engineers lead more multinational teams, so leadership happens in English." },
+          { ctx: "Saudization", q: "Why do Saudi engineers increasingly need to lead mixed, multinational teams?", o: ["The 30% minimum Saudi share of engineering roles puts more Saudis into leadership", "Foreign engineers no longer work in the Kingdom", "Teams now work only in Arabic"], why: "With a 30% minimum Saudi share of engineering professions (HRSD decision, 2025), Saudi engineers lead more multinational teams, so leadership happens in English. Check the current figure at hrsd.gov.sa before you quote it." },
           { ctx: "The big idea", q: "“Leadership happens one ______ at a time.”", o: ["conversation", "meeting minute", "promotion"], why: "Every tool in this mission is a way to have one better conversation." }
         ] }
       ]
@@ -402,7 +402,7 @@ window.MISSION = {
       games: [
         { type: "boss", title: "Site office · Sunday 07:00", clock: 240,
           meters: ["Your credibility as a leader", "Team trust"],
-          clockNote: "Success criterion: under 4 minutes. Finishing early earns a time bonus.",
+          clockNote: "Success criterion: under 4 minutes. Finishing early earns extra speed points.",
           intro: "Three conversations, one morning. Choose the tool for each.",
           criteria: [
             { id: "fact", label: "Behaviour described as fact", need: 2 },

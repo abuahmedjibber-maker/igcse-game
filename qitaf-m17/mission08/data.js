@@ -108,7 +108,7 @@ window.MISSION = {
           items: [
             { k: "UPFRONT", h: "CAPEX", p: "Capital expenditure: the upfront cost. Hybrid system: SAR 1.2 M.", ar: "النفقات الرأسمالية", say: "CAPEX, capital expenditure" },
             { k: "RUNNING", h: "OPEX", p: "Operating expenditure: the running cost, such as fuel and maintenance.", ar: "النفقات التشغيلية", say: "OPEX, operating expenditure" },
-            { k: "PER YEAR", h: "Savings", p: "About SAR 600k a year in net OPEX.", ar: "الوفورات", say: true },
+            { k: "PER YEAR", h: "Savings", p: "About SAR 600k a year in net OPEX: SAR 450k of fuel (68% of 12 × SAR 55k) + SAR 150k of generator rental and servicing.", ar: "الوفورات", say: true },
             { k: "FORMULA", h: "Payback period", p: "CAPEX ÷ annual savings = 1.2 M ÷ 0.6 M = 2 years.", ar: "فترة الاسترداد", say: true },
             { k: "LIFETIME", h: "ROI", p: "Return on investment over the system's whole life.", ar: "العائد على الاستثمار", say: "R O I, return on investment" },
             { k: "RULE", h: "Show the payback", p: "Decision-makers buy outcomes. Tell them when the investment pays for itself." }
@@ -135,7 +135,7 @@ window.MISSION = {
         { type: "mcq", label: "Payback", qlabel: "Case",
           items: [
             { ctx: "Mission 08 quiz", q: "CAPEX is SAR 900k; annual savings are SAR 300k. The simple payback is…", o: ["3 years", "0.3 years", "1.2 years"], why: "Payback = CAPEX ÷ annual savings = 900k ÷ 300k = 3 years." },
-            { ctx: "Abdullah's hybrid", q: "CAPEX SAR 1.2 M; net savings SAR 600k a year. Payback?", o: ["2 years", "6 months", "7.2 years"], why: "1.2 M ÷ 0.6 M = 2 years." },
+            { ctx: "Abdullah's hybrid", q: "CAPEX SAR 1.2 M; net savings SAR 600k a year (fuel, generator rental and servicing). Payback?", o: ["2 years", "6 months", "7.2 years"], why: "1.2 M ÷ 0.6 M = 2 years." },
             { ctx: "Faisal's rebar schedules", q: "CAPEX SAR 180,000; savings about SAR 27,000 a month. Payback?", o: ["About 7 months", "About 7 years", "About 7 weeks"], why: "180,000 ÷ 27,000 ≈ 6.7, so about 7 months." },
             { ctx: "Money words", q: "Diesel, generator servicing and operator wages are…", o: ["OPEX", "CAPEX", "ROI"], why: "Running costs are operating expenditure." },
             { ctx: "Money words", q: "The 250 kW solar array, batteries and installation are…", o: ["CAPEX", "OPEX", "Payback"], why: "The upfront investment is capital expenditure." },
@@ -296,7 +296,7 @@ window.MISSION = {
       title: "The Q&amp;A Loop",
       blurb: "Panels test you in Q&amp;A. Answer any question in four steps, with PREP at the centre.",
       skill: "Q&A",
-      startLabel: "Start the Q&amp;A round",
+      startLabel: "Start the Q&A round",
       learn: [
         { type: "steps", title: "Answer any question in four steps", eyebrow: "This is where pitches are won or lost",
           items: [
@@ -434,7 +434,7 @@ window.MISSION = {
       ],
       games: [
         { type: "boss", label: "Live pitch", title: "Innovation Day · client panel",
-          clock: 150, clockNote: "The 90-second pitch plus questions: finish inside 2:30 for a time bonus.",
+          clock: 150, clockNote: "The 90-second pitch plus questions: finish inside 2:30 for extra speed points.",
           meters: ["Your credibility", "Panel confidence"],
           intro: "The bell rings. Your 90 seconds start now.",
           criteria: [

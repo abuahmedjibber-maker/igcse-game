@@ -220,10 +220,10 @@ window.MISSION = {
       learn: [
         {type:"scenario", title:"10:30, Day 600", text:"A water main has burst at the WAHAT site boundary on the access road. Water is flooding the road beside the excavation. Residents are filming. Elena Ruiz is online from Madrid; Eng. Saad joins from the client office; the site team is in the meeting room. You chair. The holding statement must be out by 11:15."},
         {type:"steps", title:"The first 60 minutes after a site incident (Mission 06)", eyebrow:"The communication layer on top of your emergency plan", items:[
-          {k:"0–5", h:"Safety first", p:"Make the area safe, account for people, call emergency services."},
+          {k:"0–5", h:"Safety first", p:"Make the area safe, account for everyone, confirm any injuries, call emergency services."},
           {k:"5–15", h:"Notify", p:"Site manager, HSE, client rep, using the emergency contact list."},
-          {k:"15–30", h:"Holding", p:"Approved spokesperson only: facts known, care, next update time."},
-          {k:"30–45", h:"Verify", p:"What happened, when, who was affected. No speculation about causes."},
+          {k:"15–30", h:"Holding", p:"Approved spokesperson only: facts already confirmed (such as the headcount), care, next update time."},
+          {k:"30–45", h:"Verify", p:"The remaining details: what happened, when, who was affected. No speculation about causes."},
           {k:"45–60", h:"Update", p:"Client, authorities, workers, neighbours, media: one consistent message."}
         ], note:"One voice: only the authorised spokesperson speaks to the media. Everyone else says: “Our spokesperson will update you shortly.”"},
         {type:"steps", title:"Chairing the hybrid meeting (Mission 03)", items:[
@@ -235,7 +235,7 @@ window.MISSION = {
         ]},
         {type:"cards", title:"The holding statement: five sentences in 15 minutes", eyebrow:"Fast, factual and human", items:[
           {k:"1", h:"What we know", p:"Time, place, what happened. Only verified facts."},
-          {k:"2", h:"People first", p:"Injuries or none; the area is safe and closed."},
+          {k:"2", h:"People first", p:"Injuries or none, once the headcount is confirmed; the area is safe and closed."},
           {k:"3", h:"What we are doing", p:"Working with the authorities and the utility."},
           {k:"4", h:"Care", p:"We understand residents' concern; safety is our first priority."},
           {k:"5", h:"Next update", p:"A specific time, and keep it."}
@@ -350,7 +350,7 @@ window.MISSION = {
             {who:"Mr. Choi Dong-hyun", q:"“Our real worry is our reputation. If the façade fails inspection, our company is blamed.”", type:3,
               o:["“That's important. If your team accelerates, we could arrange joint inspections every Monday so quality is checked as you go.”","“That is your problem, not ours.”","“Don't worry about reputation, just work faster.”"],
               why:"An interest behind the position. Create an option that protects it."},
-            {who:"Mr. Choi Dong-hyun", q:"“The price for overtime is 25% higher. We cannot change it.”", type:0,
+            {who:"Mr. Choi Dong-hyun", q:"“The overtime price is 25% higher. Changing it may be difficult.”", type:0,
               o:["“Let's look at the market rates together. If we commit to the full 3 weeks, could you review the rate?”","“OK, we accept 25%.”","“That's ridiculous. Everybody knows it's too much.”"],
               why:"Use objective criteria and a conditional trade instead of conceding or attacking."}
           ]},

@@ -404,7 +404,7 @@ window.MISSION = {
     startLabel: "Start the 4-minute clock",
     games: [
       { type: "boss", title: "Site office · Wednesday 14:00", clock: 240,
-        clockNote: "You have four minutes before the coordination meeting starts. Finishing early earns a time bonus.",
+        clockNote: "You have four minutes before the coordination meeting starts. Finishing early earns extra speed points.",
         meters: ["Mr. Li's trust", "Reliable commitment"],
         winAt: 75,
         criteria: [
