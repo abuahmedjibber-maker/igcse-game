@@ -4,7 +4,7 @@ An interactive English game for Cambridge IGCSE English as a Second Language (05
 
 Play it here: https://abuahmedjibber-maker.github.io/igcse-game/
 
-Designed by Mr. Jibber Ahmed Mohammed - B.Ed, M.A, TKT and TESOL certified.
+Designed by Dr. Jibber Ahmed Mohammed - PhD, MA, B.Ed. · ESL & TESOL certified.
 
 - 396 questions in nine skills, on two levels (Standard and Higher)
 - Daily Challenge: the same ten questions for every student, once a day, with a streak
