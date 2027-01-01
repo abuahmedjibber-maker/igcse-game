@@ -29,12 +29,12 @@
 <body>
 <header class="hud"><div class="in"><div class="brand"><b>ENGINEERING THE VISION</b><span>Module 17 · Qitaf Higher Institute Training</span></div><div class="sp"></div><span class="chip" id="who" hidden></span></div></header>
 <main class="wrap">
-  <section class="hero" style="grid-template-columns:1.4fr 1fr">
+  <section class="hero">
     <div class="stack">
       <div class="ar">البرنامج التدريبي في اللغة الإنجليزية</div>
       <div class="eyebrow">Module 17 · Extension month · Professional Qualification Programme</div>
       <h1>Engineering the <em>Vision</em></h1>
-      <p class="lead">Advanced communication skills for Saudi engineers in the Vision 2030 era. Eight live missions on Project WAHAT, then the Final Vision Simulation. Earn all eight badges with 70% or more to become a <b>Vision Communicator</b>.</p>
+      <p class="lead">Advanced communication skills for Saudi engineers in the Vision 2030 era. Eight live missions on Project WAHAT, then the Final Vision Simulation. Score 70% or more in a mission to earn its badge. Earn all eight to become a <b>Vision Communicator</b>.</p>
       <p class="small muted" style="margin:0">For civil, electrical and mechanical engineers. Choose your discipline once; every mission adapts to it.</p>
     </div>
     <div class="panel stack">
@@ -56,7 +56,7 @@
 <script>
 (function(){
 const MISSIONS=[
- {n:"01",wk:"Week 1 · Represent",t:"Vision 2030 Fluency",d:"Link your project to national goals; brief foreign visitors.",b:"Vision Ambassador",href:"mission01/",total:8},
+ {n:"01",wk:"Week 1 · Represent",t:"Vision 2030 Fluency",d:"Link your project to national goals; brief foreign visitors.",b:"Vision Ambassador",href:"mission01/"},
  {n:"02",wk:"Week 1 · Represent",t:"Global Teams",d:"Cross-cultural communication on a 20-nationality site.",b:"Global Bridge-Builder",href:"mission02/"},
  {n:"03",wk:"Week 2 · Collaborate",t:"Hybrid & Digital",d:"Online meetings, chat, CDE and BIM talk.",b:"Digital Collaborator",href:"mission03/"},
  {n:"04",wk:"Week 2 · Collaborate",t:"AI-Powered Communication",d:"Prompting, verifying and using AI responsibly.",b:"AI Co-Pilot",href:"mission04/"},
@@ -69,22 +69,26 @@ function rd(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}c
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const prof=rd("qitaf-m17-profile")||rd("qitaf-m17-mission01-v1");
 if(prof&&prof.name){const w=document.getElementById("who");w.hidden=false;w.textContent=prof.name+(prof.disc?" · "+({civil:"Civil",elec:"Electrical",mech:"Mechanical"}[prof.disc]):"")}
-function stat(m){const s=rd("qitaf-m17-mission"+m.n+"-v1");if(!s||!s.res)return {done:0,pts:0,pct:null,badge:false,started:false};
-  const rs=Object.values(s.res).filter(r=>r.done);const pts=rs.reduce((a,r)=>a+r.score,0),mx=rs.reduce((a,r)=>a+r.max,0);
-  const badge=m.total?rs.length>=m.total:!!(s.final&&s.final.done);
-  return {done:rs.length,pts,pct:mx?Math.round(pts/mx*100):null,badge,started:rs.length>0}}
+/* accuracy maximum of every station, used only for saves made before version 2 (they mixed the speed bonus into the score) */
+const FAIR={"01":[100,210,120,150,200,120,105,145],"02":[60,100,90,140,180,160,170,150],"03":[60,180,160,120,150,130,230,160],"04":[150,220,60,110,160,160,130,145],"05":[130,140,210,140,110,230,130,145],"06":[190,220,120,220,130,240,140,160],"07":[60,250,100,190,110,260,115,145],"08":[240,110,190,140,140,200,120,145],"09":[70,145,250,205,185,200]};
+function stat(m){const s=rd("qitaf-m17-mission"+m.n+"-v1");if(!s||!s.res)return {done:0,pts:0,bonus:0,pct:null,badge:false,all:false,started:false};
+  const old=s.v!==2,fair=FAIR[m.n];
+  const rs=fair.map((f,i)=>{const r=s.res["s"+(i+1)];if(!r||!r.done)return null;if(old&&r.max>f){const sc=Math.min(r.score,f);return {score:sc,max:f,bonus:r.score-sc}}return r}).filter(Boolean);
+  const sum=k=>rs.reduce((a,r)=>a+(r[k]||0),0),pts=sum("score"),mx=sum("max"),pct=mx?Math.round(pts/mx*100):null,all=rs.length>=fair.length;
+  /* the badge needs every station and 70%; anyone who already held it keeps it */
+  return {done:rs.length,total:fair.length,pts,bonus:sum("bonus"),pct,badge:all&&(pct>=70||old||!!s.kept),all,started:rs.length>0||Object.keys(s.run||{}).length>0}}
 function badge(on,n){return `<svg viewBox="0 0 150 150" aria-hidden="true" style="opacity:${on?1:.3};filter:${on?"none":"grayscale(1)"}"><g transform="translate(75 75)"><rect x="-52" y="-52" width="104" height="104" fill="#0F392E" stroke="#E3B95A" stroke-width="5" transform="rotate(45)"/><rect x="-52" y="-52" width="104" height="104" fill="none" stroke="#E3B95A" stroke-width="5"/><circle r="40" fill="#0B2C23" stroke="#F2D592" stroke-width="3"/><text y="14" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="38" fill="#F2D592">${n}</text></g></svg>`}
-let html="",lastWk="",nb=0,tp=0,pcts=[];
-MISSIONS.forEach(m=>{const s=stat(m);if(s.badge)nb++;tp+=s.pts;if(s.badge&&s.pct!=null)pcts.push(s.pct);
+let html="",lastWk="",nb=0,tp=0,bp=0,pcts=[];
+MISSIONS.forEach(m=>{const s=stat(m);if(s.badge)nb++;tp+=s.pts;bp+=s.bonus;if(s.badge&&s.pct!=null)pcts.push(s.pct);
   if(m.wk!==lastWk){if(lastWk)html+="</div></div>";html+=`<div><div class="week">${m.wk}</div><div class="hubgrid">`;lastWk=m.wk}
   html+=`<a class="st mcard" href="${m.href}"><div class="row" style="justify-content:space-between"><span class="num">MISSION ${m.n}</span>${s.pct!=null?`<span class="tag">${s.pct}%</span>`:""}</div>
     <h3>${m.t}</h3><p>${m.d}</p>
-    <div class="bdg">${badge(s.badge,m.n)}<div><div class="small" style="color:var(--gold2);font-weight:700">${m.b}</div><div class="status ${s.badge?"ok":""}">${s.badge?"Badge earned":s.started?s.done+" stations done · continue →":"Start mission →"}</div></div></div></a>`});
+    <div class="bdg">${badge(s.badge,m.n)}<div><div class="small" style="color:var(--gold2);font-weight:700">${m.b}</div><div class="status ${s.badge?"ok":""}">${s.badge?"Badge earned":s.all?"All stations done · reach 70% for the badge →":s.started?s.done+"/"+s.total+" stations done · continue →":"Start mission →"}</div></div></div></a>`});
 html+="</div></div>";html='<div class="weeks">'+html+"</div>";
-const fs=rd("qitaf-m17-mission09-v1");const fdone=!!(fs&&fs.final&&fs.final.done);
+const fdone=stat({n:"09"}).all;
 html+=`<div class="week">Final day</div><div class="hubgrid"><a class="st mcard final" href="final/"><div class="row" style="justify-content:space-between"><span class="num">CAPSTONE</span><span class="tag">4 live stations</span></div><h3>The Vision Simulation: Day 600 on WAHAT</h3><p>Investor briefing, hybrid crisis meeting, supplier negotiation and the leader's conversation, assessed on the six-criterion rubric.</p><div class="status ${fdone?"ok":""}">${fdone?"Simulation complete":"Enter the simulation →"}</div></a></div>`;
 document.getElementById("grid").innerHTML=html;
-document.getElementById("kB").textContent=nb+"/8";document.getElementById("kP").textContent=tp;
+document.getElementById("kB").textContent=nb+"/8";document.getElementById("kP").textContent=tp;if(bp)document.getElementById("kP").nextElementSibling.textContent="total points, and +"+bp+" speed bonus";
 const avg=pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):null;document.getElementById("kA").textContent=avg==null?"–":avg+"%";
 document.getElementById("pg").style.width=(nb/8*100)+"%";
 document.getElementById("vc").innerHTML=nb===8&&avg>=70?'<b style="color:var(--good)">Vision Communicator: all eight badges earned with '+avg+'%.</b>':'Vision Communicator certificate: all 8 mission badges + an overall score of 70% or more.';

@@ -46,6 +46,41 @@ function ini(name){return String(name).replace(/^(Eng\.|Mr\.|Ms\.|Mrs\.|Dr\.)\s*
 function totalPts(){return Object.values(S.res).reduce((s,r)=>s+(r.score||0),0)}
 function doneCount(){return ST().filter(s=>S.res[s.id]&&S.res[s.id].done).length}
 function stars(r){if(!r||!r.max)return 0;const p=r.score/r.max;return p>=.9?3:p>=.7?2:p>=.5?1:0}
+/* ---------- scoring: accuracy alone decides percent, stars, badge and certificate; speed points are extra ---------- */
+function ratio(r){return r&&r.max?r.score/r.max:0}
+function better(a,b){const x=ratio(a),y=ratio(b);return x>y||(x===y&&(a.bonus||0)>=(b.bonus||0))}
+function bonusPts(){return Object.values(S.res).reduce((s,r)=>s+(r.bonus||0),0)}
+function pts(score,bonus){return score+(bonus?' <span class="spd">+'+bonus+' speed</span>':"")}
+/* saves made before version 2 mixed the speed bonus into score and max: count them against the accuracy maximum, never lower than before */
+function migrate(ids,fair){
+  if(S.v===2)return;
+  const old=Object.values(S.res).reduce((s,r)=>s+(r.score||0),0),last=S.hist&&S.hist[S.hist.length-1];
+  ids.forEach(id=>{const r=S.res[id],f=fair(id);if(r&&f&&r.max>f){const sc=Math.min(r.score,f);r.bonus=r.score-sc;r.score=sc;r.max=f}});
+  if(ids.every(id=>S.res[id]&&S.res[id].done)){S.kept=true;if(last&&last.pts===old)last.pts=totalPts()}
+  S.v=2;
+}
+/* ---------- save and resume inside a station ---------- */
+function checkpoint(k,g){S.run=S.run||{};S.run[CUR.st.id]={k,g:g||null,score:CUR.score,max:CUR.max,bonus:CUR.bonus,disc:P.disc,sig:sig(CUR.st),at:Date.now()};save()}
+function ckItem(o,k){checkpoint(CUR.gi,{o,k})}
+function ckGame(){checkpoint(CUR.gi+1,null)}
+function getRun(st){const r=S.run&&S.run[st.id];return r&&r.disc===P.disc&&r.sig===sig(st)&&r.score<=r.max?r:null}
+function dropRun(id){if(S.run)delete S.run[id]}
+function prog(n,shuf){const g=CUR.g;CUR.g=null;
+  if(g&&Array.isArray(g.o)&&g.o.length===n&&g.o.every(x=>x>=0&&x<n)&&g.k>0&&g.k<n)return {o:g.o.slice(),k:g.k};
+  const o=Array.from({length:n},(x,i)=>i);return {o:shuf?shuffle(o):o,k:0}}
+function resumeNote(run){return run?`<div class="panel row" style="justify-content:space-between"><div><b style="font-family:var(--f-display)">You stopped in the middle of this station.</b><div class="small muted">${run.score} points are saved. Continue from there, or start the station again.</div></div><div class="row"><button class="btn gold" id="rsGo">Continue</button><button class="btn ghost" id="rsNew">Start again</button></div></div>`:""}
+/* ---------- focus and scrolling ---------- */
+function focusOn(e){if(!e)return;if(!/^(BUTTON|A|INPUT)$/.test(e.tagName))e.setAttribute("tabindex","-1");e.focus({preventScroll:true})}
+function toTop(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+/* accuracy maximum of each game */
+function fairGame(g){switch(g.type){
+  case "mcq":return g.items.length*10;case "twostep":return g.items.length*15;case "sort":return g.cards.length*10;
+  case "match":case "memory":return g.pairs.length*10;
+  case "order":return g.rounds.reduce((s,r)=>s+r.parts.length*10+(r.trap?10:0),0);
+  case "boss":return g.stages.length*15+(g.criteria||[]).filter(c=>c.id!=="time").length*5}return 0}
+function sig(st){return st.games.map(g=>g.type+fairGame(g)).join()}
+migrate(ST().map(s=>s.id),id=>{const s=ST().find(x=>x.id===id);return s.games.reduce((a,g)=>a+fairGame(g),0)});
+function badgeOn(pct){return doneCount()===ST().length&&(pct>=70||!!S.kept)}
 function starHtml(n){return '<span class="stars" aria-label="'+n+' of 3 stars">'+[0,1,2].map(i=>i<n?"★":'<span class="off">★</span>').join("")+"</span>"}
 const app=$("#app");
 
@@ -64,7 +99,7 @@ function buildHud(){
   $("#mapBtn").onclick=()=>{stopAll();renderMap()};
 }
 function hud(){
-  $("#hudPts").textContent=totalPts();
+  $("#hudPts").innerHTML=pts(totalPts(),bonusPts());
   $("#hudSt").textContent=doneCount()+"/"+ST().length;
   const n=$("#hudName");
   if(P.name){n.hidden=false;n.textContent=P.name+(P.disc?" · "+DISC[P.disc].label:"")}else n.hidden=true;
@@ -94,7 +129,7 @@ function foot(){return `<footer><span>Qitaf Higher Institute Training · Profess
    ========================================================= */
 function renderHome(){
   stopAll();$("#mapBtn").hidden=true;hud();
-  const resume=P.name&&P.disc&&Object.keys(S.res).length>0;
+  const resume=P.name&&P.disc&&Object.keys(S.res).length+Object.keys(S.run||{}).length>0;
   const cast=(M.cast||DEFAULT_CAST);
   app.innerHTML="";
   const el=h(`<section class="fade-in">
@@ -113,7 +148,7 @@ function renderHome(){
             ${Object.entries(DISC).map(([k,v])=>`<button type="button" data-d="${k}" aria-pressed="${P.disc===k}"><span class="av" style="background:${v.col}">${v.ini}</span><span style="min-width:0"><b>${v.label}</b><span>Play as ${v.who.replace("Eng. ","")}</span></span></button>`).join("")}
           </div></div>
         <div class="toggles">
-          <label class="tog"><input type="checkbox" id="tmr" ${P.timer?"checked":""}> 30-second timer with speed bonus</label>
+          <label class="tog"><input type="checkbox" id="tmr" ${P.timer?"checked":""}> 30-second timer (fast answers earn extra speed points)</label>
           <label class="tog"><input type="checkbox" id="snd" ${P.sound?"checked":""}> Sound effects</label>
         </div>
         <div class="row">
@@ -137,7 +172,7 @@ function renderHome(){
     if(n.length<3){er.hidden=false;er.textContent="Type your full name so it can appear on your certificate.";return}
     if(!P.disc){er.hidden=false;er.textContent="Choose your discipline: Civil, Electrical or Mechanical.";return}
     P.name=n;P.timer=$("#tmr").checked;P.sound=$("#snd").checked;save();M=resolve(RAW);sfx.ok();renderMap()};
-  const r=$("#reset");if(r)r.onclick=()=>{S={res:{},mist:[],hist:S.hist,unlockAll:false};save();renderHome()};
+  const r=$("#reset");if(r)r.onclick=()=>{if(!confirm("Start this mission again? This clears your station scores, mistakes and badge for this mission on this device. It cannot be undone."))return;S={v:2,res:{},mist:[],hist:S.hist,unlockAll:false};save();renderHome();focusOn($("#nm"))};
   shareBox($("#share"));
 }
 function shareBox(host){
@@ -160,14 +195,14 @@ function renderMap(){
   const el=h(`<section class="fade-in">
     <div class="maphead">
       <div class="stack" style="gap:6px"><div class="eyebrow">Mission map · ${esc(P.name)} · ${d.label} engineer</div><h2>${sts.length} stations to the ${esc(M.badge)} badge</h2>
-      <p class="muted" style="margin:0">Each station opens with an infographic briefing, then a challenge. Three stars at 90%+, two at 70%+, one at 50%+.</p></div>
+      <p class="muted" style="margin:0">Each station opens with an infographic briefing, then a challenge. Three stars at 90%+, two at 70%+, one at 50%+. Finish all stations with 70% or more overall to earn the badge.</p></div>
       <div class="stack" style="gap:6px;min-width:220px"><div class="row" style="justify-content:space-between"><span class="small muted">Mission progress</span><span class="mono small">${dc}/${sts.length}</span></div><div class="prog"><i style="width:${dc/sts.length*100}%"></i></div></div>
     </div>
     <div class="stations">
       ${sts.map((s,i)=>{const r=S.res[s.id];const ok=unlocked(i);return `<button class="st ${s.boss?"boss":""}" data-i="${i}" ${ok?"":"disabled"}>
         <div class="row" style="justify-content:space-between"><span class="num">STATION ${s.n}</span><span class="tag">${esc(s.skill)}</span></div>
         <h3>${s.title}</h3><p>${s.blurb}</p>
-        <div class="foot">${r&&r.done?starHtml(stars(r))+`<span class="mono small">${r.score}/${r.max}</span>`:ok?'<span class="small" style="color:var(--gold)">Start →</span><span></span>':'<span class="lock">Locked · finish station '+sts[i-1].n+'</span><span></span>'}</div>
+        <div class="foot">${r&&r.done?starHtml(stars(r))+`<span class="mono small">${r.score}/${r.max}${r.bonus?` <span class="spd">+${r.bonus} speed</span>`:""}</span>`:ok?`<span class="small" style="color:var(--gold)">${getRun(s)?"Continue · "+getRun(s).score+" points saved →":"Start →"}</span><span></span>`:'<span class="lock">Locked · finish station '+sts[i-1].n+'</span><span></span>'}</div>
       </button>`}).join("")}
     </div>
     <div class="row" style="margin-top:20px;justify-content:space-between">
@@ -181,15 +216,17 @@ function renderMap(){
   $("#home").onclick=renderHome;
   $("#unl").onclick=()=>{S.unlockAll=!S.unlockAll;save();renderMap()};
   const db=$("#deb");if(db)db.onclick=renderDebrief;
+  if(!BOOT)focusOn($("h2",el));
 }
 
 /* =========================================================
    STATION SHELL
    ========================================================= */
-let CUR=null;
+let CUR=null,BOOT=false;
 const GAMELABEL={mcq:"Quiz",sort:"Sort",match:"Match",memory:"Memory",order:"Build",twostep:"Respond",boss:"Live scenario"};
-function openStation(i){
-  stopAll();const st=ST()[i];CUR={st,i,score:0,max:0};$("#mapBtn").hidden=false;hud();window.scrollTo(0,0);
+function openStation(i,again){
+  stopAll();const st=ST()[i];if(again===true){dropRun(st.id);save()}
+  const run=getRun(st);CUR=run?{st,i,score:run.score,max:run.max,bonus:run.bonus||0,gi:run.k,g:run.g}:{st,i,score:0,max:0,bonus:0,gi:0,g:null};$("#mapBtn").hidden=false;hud();window.scrollTo(0,0);
   app.innerHTML="";
   app.appendChild(h(`<section class="fade-in">
     <div class="sthead"><div class="stack" style="gap:6px"><div class="eyebrow">Station ${st.n} · ${esc(st.skill)}</div><h2>${st.title}</h2></div>
@@ -199,13 +236,16 @@ function openStation(i){
   </section>`));
   const steps=["Infographic"].concat(st.games.map(g=>g.label||GAMELABEL[g.type]||"Game"));
   setSteps(steps,0);
-  learnThen(renderLearn(st.learn||[]),st.startLabel,()=>{
-    let k=0;(function next(){if(k<st.games.length){setSteps(steps,k+1);const g=st.games[k++];window.scrollTo({top:0,behavior:"smooth"});runGame(g,next)}else{setSteps(steps,steps.length);finishStation()}})();
+  learnThen(resumeNote(run)+renderLearn(st.learn||[]),run?"Continue where you stopped":st.startLabel,()=>{
+    (function next(){const k=CUR.gi;if(k<st.games.length){setSteps(steps,k+1);runGame(st.games[k],()=>{CUR.gi=k+1;CUR.g=null;toTop();next()})}else{setSteps(steps,steps.length);finishStation()}})();
   });
+  showScore();
+  if(run){$("#rsGo").onclick=()=>$("#lt").click();$("#rsNew").onclick=()=>openStation(i,true)}
+  focusOn($(".sthead h2"));
 }
 function runGame(g,done){
   switch(g.type){
-    case "mcq":return mcq(g.shuffle===false?g.items:shuffle(g.items),done,g.qlabel);
+    case "mcq":return mcq(g.items,done,g.qlabel,g.shuffle!==false);
     case "sort":return sorter(g,done);
     case "match":return matcher(g,done);
     case "memory":return memory(g,done);
@@ -216,7 +256,8 @@ function runGame(g,done){
   }
 }
 function setSteps(names,cur){$("#steps").innerHTML=names.map((n,i)=>`<span class="${i<cur?"done":i===cur?"on":""}">${i<cur?"✓ ":""}${esc(n)}</span>`).join("")}
-function award(p,m){CUR.score+=p;CUR.max+=m;$("#stScore").textContent=CUR.score;const pr=S.res[CUR.st.id];$("#hudPts").textContent=totalPts()-(pr?pr.score:0)+CUR.score}
+function award(p,m,b){CUR.score+=p;CUR.max+=m;CUR.bonus+=b||0;showScore()}
+function showScore(){$("#stScore").innerHTML=pts(CUR.score,CUR.bonus);const pr=S.res[CUR.st.id]||{};$("#hudPts").innerHTML=pts(totalPts()-(pr.score||0)+CUR.score,bonusPts()-(pr.bonus||0)+CUR.bonus)}
 function stage(){return $("#stage")}
 function miss(q,y,c){S.mist.push({st:strip(CUR.st.title),q:strip(q),y:strip(y),c:strip(c)});if(S.mist.length>120)S.mist.shift();save()}
 function learnThen(html,btnLabel,next){
@@ -224,26 +265,27 @@ function learnThen(html,btnLabel,next){
   const el=h(`<div class="stack fade-in">${html}<div class="row" style="justify-content:flex-end"><button class="btn gold" id="lt">${esc(btnLabel||"Start the challenge")} →</button></div></div>`);
   s.appendChild(el);
   el.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
-  $("#lt").onclick=()=>{sfx.ok();stopAll();window.scrollTo({top:0,behavior:"smooth"});next()};
+  $("#lt").onclick=()=>{sfx.ok();stopAll();toTop();next()};
 }
 function finishStation(){
   const st=CUR.st;const prev=S.res[st.id];
-  const r={score:CUR.score,max:CUR.max,done:true,at:Date.now()};
-  if(!prev||!prev.done||r.score>=prev.score)S.res[st.id]=r;
-  save();hud();sfx.win();confetti();
+  const r={score:CUR.score,max:CUR.max,bonus:CUR.bonus,done:true,at:Date.now()};
+  const kept=!!(prev&&prev.done&&!better(r,prev));if(!kept)S.res[st.id]=r;
+  dropRun(st.id);save();hud();sfx.win();confetti();
   const n=stars(r);const sts=ST();const nextI=CUR.i+1;
   const s=stage();s.innerHTML="";
   s.appendChild(h(`<div class="panel fade-in stack" style="align-items:center;text-align:center;padding:34px 22px">
     <div class="eyebrow">Station ${st.n} complete</div>
     <div style="font-size:44px">${starHtml(n)}</div>
     <h2 style="font-size:34px">${CUR.score} / ${CUR.max} points</h2>
-    <p class="muted" style="margin:0;max-width:52ch">${n===3?"Outstanding. You could do this on a real project tomorrow.":n===2?"Strong work. Review the explanations you missed, then move on.":n===1?"You passed. Replay later to earn more stars.":"Replay this station to build your confidence before the boss level."}${prev&&prev.done&&prev.score>CUR.score?" Your earlier best score ("+prev.score+") is kept.":""}</p>
+    <p class="muted" style="margin:0;max-width:52ch">${n===3?"Outstanding. You could do this on a real project tomorrow.":n===2?"Strong work. Review the explanations you missed, then move on.":n===1?"You passed. Replay later to earn more stars.":"Replay this station to build your confidence before the boss level."}${kept?" Your earlier best result ("+prev.score+"/"+prev.max+(prev.bonus?", speed bonus +"+prev.bonus:"")+") is kept.":""}</p>
+    ${CUR.bonus?`<p class="small" style="margin:0;color:var(--gold2)">Speed bonus: +${CUR.bonus} extra points. They do not change your percentage or stars.</p>`:""}
     <div class="row" style="justify-content:center">
       ${nextI<sts.length?`<button class="btn gold" id="nx">Next: ${strip(sts[nextI].title)} →</button>`:`<button class="btn gold" id="db2">Open your debrief →</button>`}
       <button class="btn ghost" id="rp">Replay station</button><button class="btn ghost" id="mp">Mission map</button></div></div>`));
   const nx=$("#nx");if(nx)nx.onclick=()=>openStation(nextI);
   const d2=$("#db2");if(d2)d2.onclick=()=>doneCount()===sts.length?renderDebrief():renderMap();
-  $("#rp").onclick=()=>openStation(CUR.i);$("#mp").onclick=renderMap;
+  $("#rp").onclick=()=>openStation(CUR.i,true);$("#mp").onclick=renderMap;focusOn($("h2",s));
 }
 
 /* =========================================================
@@ -294,25 +336,27 @@ const BLOCK={
 /* =========================================================
    GAME ENGINES
    ========================================================= */
-function mcq(items,done,label){
-  const s=stage();s.innerHTML="";let k=0;
+function mcq(list,done,label,shuf){
+  const s=stage();s.innerHTML="";const pr=prog(list.length,shuf),items=pr.o.map(i=>list[i]);let k=pr.k;
   const box=h('<div class="qcard fade-in"></div>');s.appendChild(box);
   function show(){
     stopTimers();
     const it=items[k];const a=it.a||0;const order=it.keep?it.o.map((t,i)=>({t,i})):shuffle(it.o.map((t,i)=>({t,i})));
     box.innerHTML=`<div class="qtop"><span class="mono small muted">${esc(label||"Question")} ${k+1}/${items.length}</span><div class="qbar"><i style="width:${k/items.length*100}%"></i></div><span class="timer" id="tm">${P.timer?"30s":""}</span></div>
       ${it.ctx?`<div class="ctx">${it.ctx}</div>`:""}<div class="q">${it.q}</div>
-      <div class="opts">${order.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABCDE"[j]}</span><span>${o.t}</span></button>`).join("")}</div><div id="fbx"></div>`;
+      <div class="opts">${order.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABCDE"[j]}</span><span>${o.t}</span></button>`).join("")}</div><div id="fbx" aria-live="polite"></div>`;
+    focusOn($(".q",box));
     let left=30,answered=false;
     if(P.timer){const tm=$("#tm",box);const iv=setInterval(()=>{left--;tm.textContent=left+"s";if(left<=5){tm.classList.add("low");sfx.tick()}if(left<=0){clearInterval(iv);answer(-1)}},1000);timers.push(iv)}
     box.querySelectorAll(".opt").forEach(b=>b.onclick=e=>answer(+b.dataset.i,e));
     function answer(i,e){
-      if(answered)return;answered=true;stopTimers();
+      if(answered||!box.isConnected)return;answered=true;stopTimers();
       const ok=i===a;const bonus=ok&&P.timer?Math.min(5,Math.floor(left/6)):0;
-      award(ok?10+bonus:0,P.timer?15:10);
+      award(ok?10:0,10,bonus);
       box.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=+b.dataset.i;if(v===a)b.classList.add("right");else if(v===i)b.classList.add("wrong")});
-      if(ok){sfx.ok();if(e)pop("+"+(10+bonus),e.clientX,e.clientY)}else{sfx.no();miss(it.q,i<0?"(time ran out)":it.o[i],it.o[a])}
-      $("#fbx",box).innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?(bonus?"Correct, +"+bonus+" speed bonus.":"Correct."):i<0?"Time's up.":"Not quite."}</b> ${it.why||""}</div><div class="next"><button class="btn gold" id="nq">${k<items.length-1?"Next question":"Continue"} →</button></div>`;
+      if(ok){sfx.ok();if(e)pop("+10"+(bonus?" · speed +"+bonus:""),e.clientX,e.clientY)}else{sfx.no();miss(it.q,i<0?"(time ran out)":it.o[i],it.o[a])}
+      k<items.length-1?ckItem(pr.o,k+1):ckGame();
+      $("#fbx",box).innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?(bonus?"Correct. Speed bonus: +"+bonus+" extra.":"Correct."):i<0?"Time's up.":"Not quite."}</b> ${it.why||""}</div><div class="next"><button class="btn gold" id="nq">${k<items.length-1?"Next question":"Continue"} →</button></div>`;
       $("#nq",box).onclick=()=>{k++;if(k<items.length)show();else done()};$("#nq",box).focus({preventScroll:true});
     }
   }
@@ -328,7 +372,7 @@ function sorter(cfg,done){
     <div class="pool" id="pool"></div><p class="hint">${cfg.hint||"Tap a card, then tap the box it belongs to. On a computer you can also drag it."} First try: 10 points. Second try: 5.</p>
     <div class="bins n${bins.length}">${bins.map(b=>`<button class="bin" data-b="${b.id}"><div class="bh" style="background:${b.col}">${b.label}<div style="font-family:var(--f-body);font-weight:500;font-size:12.5px;opacity:.8">${b.sub||""}</div></div><div class="bb"></div></button>`).join("")}</div></div>`);
   s.appendChild(el);
-  const pool=$("#pool",el);
+  const pool=$("#pool",el);focusOn($("h3",el));
   cards.forEach(c=>{const b=h(`<button class="card" draggable="true" aria-pressed="false">${c.t}</button>`);c.el=b;pool.appendChild(b);
     b.onclick=()=>{if(c.placed)return;if(sel)sel.el.setAttribute("aria-pressed","false");sel=c;b.setAttribute("aria-pressed","true")};
     b.ondragstart=ev=>{sel=c;ev.dataTransfer.setData("text/plain",String(c.id))}});
@@ -345,7 +389,7 @@ function sorter(cfg,done){
       if(c.tries>=2){award(0,10);place(c,el.querySelector(`.bin[data-b="${c.b}"]`),"miss");miss("Sort: "+c.t,"wrong box twice",bins.find(b=>b.id===c.b).label)}}
   }
   function place(c,bin,cls){c.placed=true;c.el.classList.add(cls);c.el.draggable=false;$(".bb",bin).appendChild(c.el);left--;$("#left",el).textContent=left+" cards left";
-    if(left===0){const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);$("button",n).onclick=done;$("button",n).focus({preventScroll:true})}}
+    if(left===0){const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);ckGame();$("button",n).onclick=done;$("button",n).focus({preventScroll:true})}}
 }
 
 function matcher(cfg,done){
@@ -354,7 +398,7 @@ function matcher(cfg,done){
   let selL=null,left=L.length;const tries={};
   const el=h(`<div class="panel fade-in"><div class="infohead"><h3>${cfg.title||"Match the pairs"}</h3><span class="mono small muted" id="left">${left} to match</span></div><p class="hint" style="margin:0 0 12px">${cfg.hint||"Tap an item on the left, then its partner on the right."}</p>
     <div class="match"><div class="col" id="cl"></div><div class="col" id="cr"></div></div></div>`);
-  s.appendChild(el);
+  s.appendChild(el);focusOn($("h3",el));
   L.forEach(p=>{const b=h(`<button class="card" aria-pressed="false"><span class="lab">${p.t}</span>${p.sub?`<span class="small muted">${p.sub}</span>`:""}</button>`);p.el=b;$("#cl",el).appendChild(b);
     b.onclick=()=>{if(p.done)return;L.forEach(x=>x.el.setAttribute("aria-pressed","false"));selL=p;b.setAttribute("aria-pressed","true")}});
   R.forEach(p=>{const b=h(`<button class="card">${p.d}</button>`);p.el=b;$("#cr",el).appendChild(b);
@@ -362,7 +406,7 @@ function matcher(cfg,done){
       if(selL.i===p.i){const t=tries[p.i]||0;const pts=t===0?10:t===1?5:2;award(pts,10);
         [selL.el,p.el].forEach(x=>{x.classList.add("ok");x.setAttribute("aria-pressed","false")});p.el.insertAdjacentHTML("afterbegin",`<span class="pairnum">${strip(selL.t)}</span>`);
         selL.done=p.done=true;selL=null;left--;$("#left",el).textContent=left+" to match";sfx.ok();pop("+"+pts,e.clientX,e.clientY);
-        if(left===0){const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);$("button",n).onclick=done}}
+        if(left===0){const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);ckGame();$("button",n).onclick=done;focusOn($("button",n))}}
       else{tries[selL.i]=(tries[selL.i]||0)+1;sfx.no();p.el.classList.remove("shake");void p.el.offsetWidth;p.el.classList.add("shake");if(tries[selL.i]===2)miss("Match: "+selL.t,strip(p.d).slice(0,90),selL.d)}}});
 }
 
@@ -371,15 +415,15 @@ function memory(cfg,done){
   const deck=shuffle(pairs.flatMap((p,i)=>[{i,side:"t",x:p.t},{i,side:"d",x:p.d}]));
   let open=[],found=0,moves=0,lock=false;const t0=Date.now();const maxPts=pairs.length*10;
   const el=h(`<div class="panel fade-in"><div class="infohead"><h3>${cfg.title||"Memory match: term ↔ meaning"}</h3><span class="mono small muted"><span id="mv">0</span> moves · <span id="fd">0</span>/${pairs.length} pairs</span></div>
-    <p class="hint" style="margin:0 0 12px">Flip two cards. Find each term and its meaning. Fewer moves = more points (perfect game: ${pairs.length} moves).</p><div class="mem"></div><div class="small arx" style="margin-top:12px;min-height:22px;color:var(--gold2)"></div></div>`);
-  s.appendChild(el);
+    <p class="hint" style="margin:0 0 12px">Flip two cards. Find each term and its meaning. Fewer moves = more points (perfect game: ${pairs.length} moves).</p><div class="mem"></div><div class="small arx" style="margin-top:12px;min-height:22px;color:var(--gold2)" aria-live="polite"></div></div>`);
+  s.appendChild(el);focusOn($("h3",el));
   deck.forEach((c,ix)=>{const b=h(`<button class="mc" aria-label="Hidden card ${ix+1}"><div class="in"><div class="fr">${ix+1}</div><div class="bk ${c.side==="t"?"term":""}">${c.x}</div></div></button>`);c.el=b;$(".mem",el).appendChild(b);
     b.onclick=()=>{if(lock||c.el.classList.contains("flip"))return;c.el.classList.add("flip");c.el.setAttribute("aria-label",strip(c.x));open.push(c);tone(500+open.length*120,.06,"triangle",.03);
       if(open.length===2){moves++;$("#mv",el).textContent=moves;const [a,b2]=open;
         if(a.i===b2.i){a.el.classList.add("done");b2.el.classList.add("done");open=[];found++;$("#fd",el).textContent=found;sfx.ok();const pr=pairs[a.i];$(".arx",el).innerHTML=`<b>${pr.t}</b>${pr.ar?` · <span dir="rtl" lang="ar">${pr.ar}</span>`:""}`;
           if(found===pairs.length){const extra=Math.max(0,moves-pairs.length);const pts=Math.max(Math.round(maxPts/3),maxPts-extra*4);award(pts,maxPts);
             $(".arx",el).innerHTML=`All ${pairs.length} pairs in ${moves} moves (${Math.round((Date.now()-t0)/1000)} s). <b>+${pts} points.</b>`;
-            const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);$("button",n).onclick=done}}
+            const n=h('<div class="next"><button class="btn gold">Continue →</button></div>');el.appendChild(n);ckGame();$("button",n).onclick=done;focusOn($("button",n))}}
         else{lock=true;setTimeout(()=>{a.el.classList.remove("flip");b2.el.classList.remove("flip");open=[];lock=false},950)}}}});
 }
 
@@ -387,9 +431,9 @@ function memory(cfg,done){
 function orderGame(cfg,done){
   let rounds=cfg.rounds.slice();
   if(rounds.some(r=>r.disc)){rounds.sort((a,b)=>(b.disc===P.disc)-(a.disc===P.disc))}
-  let r=0;(function nxt(){if(r<rounds.length){orderRound(cfg,rounds[r],r+1,rounds.length,()=>{r++;nxt()})}else done()})();
+  const pr=prog(rounds.length,false);let r=pr.k;(function nxt(){if(r<rounds.length){orderRound(cfg,rounds[r],r+1,rounds.length,()=>{r++;nxt()},()=>{r<rounds.length-1?ckItem(pr.o,r+1):ckGame()})}else done()})();
 }
-function orderRound(cfg,R,idx,total,done){
+function orderRound(cfg,R,idx,total,done,checked){
   const s=stage();s.innerHTML="";const labels=R.slots||cfg.slots;const n=R.parts.length;
   const frags=shuffle(R.parts.map((t,i)=>({t,i})).concat(R.trap?[{t:R.trap,i:-1}]:[]));
   const slots=new Array(n).fill(null);let sel=null;
@@ -401,7 +445,7 @@ function orderRound(cfg,R,idx,total,done){
   if(innerWidth<640)$(".slots",el).style.gridTemplateColumns="1fr";
   s.appendChild(el);
   const pool=$(".pool",el);
-  function drawPool(){pool.innerHTML="";frags.forEach(f=>{if(slots.includes(f))return;const b=h(`<button class="card" aria-pressed="${sel===f}">${f.t}</button>`);b.onclick=()=>{sel=f;drawPool()};pool.appendChild(b)})}
+  function drawPool(){pool.innerHTML="";frags.forEach(f=>{if(slots.includes(f))return;const b=h(`<button class="card" aria-pressed="${sel===f}">${f.t}</button>`);b.onclick=()=>{sel=f;drawPool();focusOn($('[aria-pressed="true"]',pool))};pool.appendChild(b)})}
   function drawSlots(){el.querySelectorAll(".slot").forEach((sl,i)=>{const f=slots[i];sl.classList.toggle("filled",!!f);$(".sb",sl).innerHTML=f?f.t:"Tap to place";$(".sb",sl).classList.toggle("muted",!f)});$(".chk",el).disabled=slots.some(x=>!x)}
   el.querySelectorAll(".slot").forEach((sl,i)=>sl.onclick=()=>{if(!sel){if(slots[i]){slots[i]=null;drawPool();drawSlots()}return}const at=slots.indexOf(sel);if(at>-1)slots[at]=null;slots[i]=sel;sel=null;tone(700,.05,"triangle",.03);drawPool();drawSlots()});
   $(".clr",el).onclick=()=>{slots.fill(null);sel=null;drawPool();drawSlots()};
@@ -410,35 +454,36 @@ function orderRound(cfg,R,idx,total,done){
     const trapAvoided=!R.trap||!slots.some(f=>f.i===-1);if(R.trap&&trapAvoided)pts+=10;const mx=n*10+(R.trap?10:0);award(pts,mx);
     pts>=mx*.8?sfx.ok():sfx.no();
     if(pts<mx)miss((R.title||cfg.title||"Order"),"pieces out of order"+(trapAvoided?"":" + used the trap"),(labels?labels.join(" → "):"see the model order"));
-    $(".chk",el).disabled=true;$(".clr",el).disabled=true;pool.querySelectorAll("button").forEach(b=>b.disabled=true);
+    $(".chk",el).disabled=true;$(".clr",el).disabled=true;pool.querySelectorAll("button").forEach(b=>b.disabled=true);checked();
     $(".res",el).innerHTML=`<div class="fb ${pts===mx?"ok":"no"}"><b>${pts}/${mx}.</b> ${R.trap?(trapAvoided?"You left out the trap. ":"You used the trap piece. ")+`<span class="muted">${R.trapWhy||""}</span>`:(R.why||"")}</div>
       <div class="stack" style="margin-top:14px;gap:10px"><div class="eyebrow">The model, in order</div><div class="script">${R.parts.map((p,i)=>`<mark>${labels&&labels[i]?labels[i]:(i+1)}:</mark> ${p}`).join(R.joiner===undefined?" ":R.joiner)}</div>
       <div class="row" style="justify-content:space-between"><button class="btn ghost lis">Listen to the model</button><button class="btn gold nb">Continue →</button></div></div>`;
-    $(".lis",el).onclick=()=>speak(R.parts.join(" "));$(".nb",el).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}done()};
+    $(".lis",el).onclick=()=>speak(R.parts.join(" "));$(".nb",el).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}done()};focusOn($(".res .fb",el));
   };
-  drawPool();drawSlots();
+  drawPool();drawSlots();focusOn($("h3",el));
 }
 
 /* twostep: classify the situation, then choose the best response */
 function twostep(cfg,done){
-  const items=cfg.shuffle===false?cfg.items:shuffle(cfg.items);
-  const s=stage();s.innerHTML="";let k=0;const box=h('<div class="qcard fade-in"></div>');s.appendChild(box);
+  const pr=prog(cfg.items.length,cfg.shuffle!==false),items=pr.o.map(i=>cfg.items[i]);
+  const s=stage();s.innerHTML="";let k=pr.k;const box=h('<div class="qcard fade-in"></div>');s.appendChild(box);
   function show(){
     const it=items[k];const a=it.a||0;
     box.innerHTML=`<div class="qtop"><span class="mono small muted">${esc(cfg.qlabel||"Situation")} ${k+1}/${items.length}</span><div class="qbar"><i style="width:${k/items.length*100}%"></i></div></div>
       <div class="msg"><span class="av" style="background:${it.col||"#C9B8F0"}">${ini(it.who||"?")}</span><div class="bub"><span class="who">${it.who||""}</span><span style="font-size:18px;font-family:var(--f-display);font-weight:700">${it.q}</span></div></div>
       <div style="margin-top:16px"><div class="ctx">Step 1 · ${cfg.step1||"What type is this?"}</div><div class="opts t1" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${cfg.types.map((t,i)=>`<button class="opt" data-i="${i}"><span>${t}</span></button>`).join("")}</div></div>
       <div class="t2wrap"></div>`;
+    focusOn($(".bub",box));
     box.querySelectorAll(".t1 .opt").forEach(b=>b.onclick=e=>{
       const i=+b.dataset.i,ok=i===it.type;award(ok?5:0,5);ok?sfx.ok():sfx.no();if(ok)pop("+5",e.clientX,e.clientY);else miss("Type: "+it.q,cfg.types[i],cfg.types[it.type]);
       box.querySelectorAll(".t1 .opt").forEach(x=>{x.disabled=true;const v=+x.dataset.i;if(v===it.type)x.classList.add("right");else if(v===i)x.classList.add("wrong")});
       const ord=shuffle(it.o.map((t,i)=>({t,i})));
-      $(".t2wrap",box).innerHTML=`<div style="margin-top:18px"><div class="ctx">Step 2 · ${cfg.step2||"Choose the best response"}</div><div class="opts t2">${ord.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABCD"[j]}</span><span>${o.t}</span></button>`).join("")}</div></div><div class="fbx"></div>`;
+      $(".t2wrap",box).innerHTML=`<div style="margin-top:18px"><div class="ctx">Step 2 · ${cfg.step2||"Choose the best response"}</div><div class="opts t2">${ord.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABCD"[j]}</span><span>${o.t}</span></button>`).join("")}</div></div><div class="fbx" aria-live="polite"></div>`;focusOn($(".t2wrap .ctx",box));
       box.querySelectorAll(".t2 .opt").forEach(b2=>b2.onclick=e2=>{
         const j=+b2.dataset.i,ok2=j===a;award(ok2?10:0,10);ok2?sfx.ok():sfx.no();if(ok2)pop("+10",e2.clientX,e2.clientY);else miss(it.q,it.o[j],it.o[a]);
         box.querySelectorAll(".t2 .opt").forEach(x=>{x.disabled=true;const v=+x.dataset.i;if(v===a)x.classList.add("right");else if(v===j)x.classList.add("wrong")});
         $(".fbx",box).innerHTML=`<div class="fb ${ok2?"ok":"no"}"><b>${cfg.types[it.type]}.</b> ${it.why||""}</div><div class="next"><button class="btn gold nq">${k<items.length-1?"Next":"Continue"} →</button></div>`;
-        $(".nq",box).onclick=()=>{k++;k<items.length?show():done()};
+        $(".nq",box).onclick=()=>{k++;k<items.length?show():done()};k<items.length-1?ckItem(pr.o,k+1):ckGame();focusOn($(".nq",box));
       });
     });
   }
@@ -447,15 +492,16 @@ function twostep(cfg,done){
 
 /* boss: live branching scenario with clock, two meters and success criteria */
 function boss(cfg,done){
+  const base={score:CUR.score,max:CUR.max,bonus:CUR.bonus};
   const s=stage();s.innerHTML="";
   const stg=cfg.stages;const T=cfg.clock||180;const me=DISC[P.disc];
-  let k=0,m1=50,m2=50,inv=0,pts=0;const cnt={};const picked=[];const t0=Date.now();
+  let k=0,m1=50,m2=50,inv=0,got=0;const cnt={};const picked=[];const t0=Date.now();
   const crit=cfg.criteria||[];
   const meters=cfg.meters||["Your credibility","Client confidence"];
   const el=h(`<div class="stage fade-in">
-    <div class="panel"><div class="infohead"><h3>${cfg.title||"Live scenario"}</h3><span class="mono small muted bk"></span></div><div class="chat"></div><div class="ch" style="margin-top:14px"></div></div>
+    <div class="panel"><div class="infohead"><h3>${cfg.title||"Live scenario"}</h3><span class="mono small muted bk"></span></div><div class="chat" role="log"></div><div class="ch" style="margin-top:14px"></div></div>
     <div class="stack">
-      <div class="panel"><div class="eyebrow">Clock</div><div class="clock">${Math.floor(T/60)}:${String(T%60).padStart(2,"0")}</div><p class="small muted" style="margin:6px 0 0">${cfg.clockNote||"Finish inside the time limit. Finishing early earns a time bonus."}</p></div>
+      <div class="panel"><div class="eyebrow">Clock</div><div class="clock">${Math.floor(T/60)}:${String(T%60).padStart(2,"0")}</div><p class="small muted" style="margin:6px 0 0">${cfg.clockNote||"Finish inside the time limit. Finishing early earns extra speed points."}</p></div>
       <div class="panel"><div class="meter"><div class="lab"><span>${meters[0]}</span><span class="mono v1">50</span></div><div class="bar"><i class="b1" style="width:50%;background:var(--gold)"></i></div></div>
         <div class="meter" style="margin:0"><div class="lab"><span>${meters[1]}</span><span class="mono v2">50</span></div><div class="bar"><i class="b2" style="width:50%;background:var(--sky)"></i></div></div></div>
       <div class="panel"><div class="eyebrow" style="margin-bottom:10px">Success criteria</div><ul class="crit">${crit.map(c=>`<li data-c="${c.id}"><span class="dot"></span>${c.label}</li>`).join("")}</ul></div>
@@ -474,31 +520,34 @@ function boss(cfg,done){
     (st.say||[]).forEach(m=>add(m.w,m.x,m.w==="coach"?"coach":""));
     const ord=shuffle(st.o.map((o,i)=>({...o,i})));
     $(".ch",el).innerHTML=`<div class="ctx">${st.prompt||"Your move"}</div><div class="opts">${ord.map((o,j)=>`<button class="opt" data-i="${o.i}"><span class="k">${"ABCD"[j]}</span><span>${o.x}</span></button>`).join("")}</div>`;
+    focusOn($(".ch .ctx",el));
     $(".ch",el).querySelectorAll(".opt").forEach(b=>b.onclick=e=>{
       const o=st.o[+b.dataset.i];add("me",o.x,"me");picked.push({x:o.x,script:st.script!==false});
       const c=o.c||0;m1+=c;m2+=Math.round(c*.8);if(o.inv)inv++;meter();
-      if(o.ok){pts+=15;sfx.ok();pop("+15",e.clientX,e.clientY);[].concat(o.crit||[]).forEach(id=>{cnt[id]=(cnt[id]||0)+1;const cc=crit.find(x=>x.id===id);if(cc&&met(cc))mark(id,true)})}
+      if(o.ok){got+=15;sfx.ok();pop("+15",e.clientX,e.clientY);[].concat(o.crit||[]).forEach(id=>{cnt[id]=(cnt[id]||0)+1;const cc=crit.find(x=>x.id===id);if(cc&&met(cc))mark(id,true)})}
       else{sfx.no();const best=st.o.find(x=>x.ok)||st.o[0];miss((cfg.title||"Scenario")+" · "+(st.t||"step "+(k+1)),o.x,best.x)}
       add("coach",(o.ok?"✓ ":"✕ ")+(o.fb||""),"coach");
       $(".ch",el).innerHTML="";k++;
-      setTimeout(()=>{if(k<stg.length)step();else end()},550);
+      setTimeout(()=>{if(!el.isConnected)return;if(k<stg.length)step();else end()},550);
     });
   }
   function end(){
     stopTimers();const used=Math.round((Date.now()-t0)/1000);
     let nmet=0;crit.forEach(c=>{const y=met(c,used);if(y)nmet++;mark(c.id,y)});
-    const tb=used<=T?Math.min(20,Math.round((T-used)/6)):0;
-    award(pts+tb+nmet*5,stg.length*15+20+crit.length*5);
+    const inTime=crit.some(c=>c.id==="time")&&used<=T?1:0;
+    const tb=(used<=T?Math.min(20,Math.round((T-used)/6)):0)+inTime*5;
+    award(got+(nmet-inTime)*5,fairGame(cfg),tb);ckGame();
     const win=m2>=(cfg.winAt||80)&&inv===0;
     const W=win?cfg.win:cfg.lose;if(W)add(W.w,W.x);
     win?(sfx.win(),confetti()):sfx.no();
     const script=picked.filter(p=>p.script).map(p=>p.x).join(" ");
-    $(".ch",el).innerHTML=`<div class="fb ${win?"ok":"no"}"><b>${win?(cfg.winTitle||"Outcome: success."):(cfg.loseTitle||"Outcome: not there yet.")}</b> Time ${Math.floor(used/60)}:${String(used%60).padStart(2,"0")} · ${nmet}/${crit.length} success criteria · ${esc(meters[0].toLowerCase())} ${m1}/100${tb?" · time bonus +"+tb:""}.</div>
+    $(".ch",el).innerHTML=`<div class="fb ${win?"ok":"no"}"><b>${win?(cfg.winTitle||"Outcome: success."):(cfg.loseTitle||"Outcome: not there yet.")}</b> Time ${Math.floor(used/60)}:${String(used%60).padStart(2,"0")} · ${nmet}/${crit.length} success criteria · ${esc(meters[0].toLowerCase())} ${m1}/100${tb?" · speed bonus +"+tb+" extra":""}.</div>
       <div class="stack" style="margin-top:14px;gap:10px"><div class="eyebrow">What you said</div><div class="script">${script}</div>
       ${cfg.perform?`<p class="small muted" style="margin:0"><b style="color:var(--gold2)">Perform step:</b> ${cfg.perform}</p>`:""}
       <div class="row" style="justify-content:space-between"><button class="btn ghost lis">Listen to yourself</button><div class="row"><button class="btn ghost again">Replay</button><button class="btn gold fin">Finish station →</button></div></div></div>`;
-    $(".lis",el).onclick=()=>speak(script);$(".again",el).onclick=()=>{CUR.score-=0;boss(cfg,done)};$(".fin",el).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}done()};
-    $(".again",el).onclick=()=>{CUR.score=0;CUR.max=0;$("#stScore").textContent=0;boss(cfg,done)};
+    $(".lis",el).onclick=()=>speak(script);$(".fin",el).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}done()};
+    $(".again",el).onclick=()=>{Object.assign(CUR,base);showScore();base.max?checkpoint(CUR.gi,null):dropRun(CUR.st.id);save();toTop();boss(cfg,done)};
+    focusOn($(".ch .fb",el));
   }
   if(cfg.intro)add("coach",cfg.intro,"coach");
   step();
@@ -511,10 +560,10 @@ function renderDebrief(){
   stopAll();$("#mapBtn").hidden=false;hud();window.scrollTo(0,0);
   const sts=ST();
   const tot=totalPts(),max=sts.reduce((s,x)=>s+((S.res[x.id]||{}).max||0),0),pct=max?Math.round(tot/max*100):0;
-  const allDone=doneCount()===sts.length,cert=allDone&&pct>=70;
+  const allDone=doneCount()===sts.length,cert=allDone&&pct>=70,badge=badgeOn(pct),bon=bonusPts();
   const C=2*Math.PI*70;
   if(allDone&&(!S.hist.length||S.hist[S.hist.length-1].pts!==tot)){S.hist.push({at:Date.now(),pct,pts:tot});if(S.hist.length>12)S.hist.shift()}
-  S.final={pct,pts:tot,done:allDone,at:Date.now()};save();
+  S.final={pct,pts:tot,done:allDone,badge,at:Date.now()};save();
   app.innerHTML="";
   const el=h(`<section class="fade-in">
     <div class="sthead"><div class="stack" style="gap:6px"><div class="eyebrow">${esc(M.code||("Mission "+M.num))} debrief</div><h2>${esc(M.badge)}: ${allDone?"Mission Complete":"Mission in progress"}</h2></div></div>
@@ -522,9 +571,9 @@ function renderDebrief(){
       <div class="panel row" style="gap:22px;align-items:center;flex-wrap:wrap">
         <svg class="ring" viewBox="0 0 170 170" role="img" aria-label="Score ${pct}%"><circle cx="85" cy="85" r="70" fill="none" stroke="#0B2C23" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="#E3B95A" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="88" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="38" fill="#EAF3EE">${pct}%</text><text x="85" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#9DBDB0">${tot} / ${max} pts</text></svg>
         <div class="stack" style="gap:6px;flex:1;min-width:200px"><b style="font-family:var(--f-display);font-size:20px">${esc(P.name)}</b><span class="muted">${DISC[P.disc].label} engineer · ${doneCount()}/${sts.length} stations</span>
-        <span style="color:${cert?"var(--good)":"var(--gold2)"}">${cert?"Certificate unlocked (70%+ across all stations).":allDone?"Score 70% or more to unlock the certificate. Replay any station: your best score counts.":"Finish all stations to unlock the badge."}</span></div>
+        <span style="color:${cert?"var(--good)":"var(--gold2)"}">${cert?"Badge and certificate unlocked (70%+ across all stations).":allDone?(badge?"You already hold the badge and you keep it. Score 70% or more to unlock the certificate.":"Score 70% or more overall to earn the badge and the certificate.")+" Replay any station: your best result counts.":"Finish all stations with 70% or more overall to earn the badge."}</span>${bon?`<span class="small muted">Speed bonus: +${bon} extra points, not part of the percentage.</span>`:""}</div>
       </div>
-      <div class="panel row" style="gap:18px;align-items:center;flex-wrap:nowrap">${badgeSVG(allDone)}<div class="stack" style="gap:6px"><div class="eyebrow">Badge ${allDone?"earned":"locked"}</div><b style="font-family:var(--f-display);font-size:22px">${esc(M.badge)}</b><span class="small muted">${esc(M.badgeNote||("Badge "+parseInt(M.num,10)+" of 8 towards the “Vision Communicator” certificate."))}</span></div></div>
+      <div class="panel row" style="gap:18px;align-items:center;flex-wrap:nowrap">${badgeSVG(badge)}<div class="stack" style="gap:6px"><div class="eyebrow">Badge ${badge?"earned":"locked"}</div><b style="font-family:var(--f-display);font-size:22px">${esc(M.badge)}</b><span class="small muted">${esc(M.badgeNote||("Badge "+parseInt(M.num,10)+" of 8 towards the “Vision Communicator” certificate."))}</span></div></div>
     </div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><div class="infohead"><h3>Five things to keep</h3></div><ol class="keep">${M.keep.map(k=>`<li>${k}</li>`).join("")}</ol></div>
@@ -547,7 +596,8 @@ function renderDebrief(){
   </section>`);
   app.appendChild(el);
   el.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
-  if(allDone){sfx.win();confetti()}
+  if(badge){sfx.win();confetti()}
+  focusOn($("h2",el));
   $("#cp").onclick=()=>{const t=$("#sum").textContent;navigator.clipboard.writeText(t).then(()=>toast("Result copied"),()=>{const r=document.createRange();r.selectNodeContents($("#sum"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast("Selected: press Ctrl+C to copy")})};
   $("#back").onclick=renderMap;
   if(cert)buildCert(pct);else $("#certBox").innerHTML='<p class="muted" style="margin:0">Complete every station with an overall score of 70% or more to unlock your certificate.</p>';
@@ -556,7 +606,7 @@ function summary(pct,tot,max){
   return `Module 17 · ${M.code||("Mission "+M.num)} · ${M.badge}
 Name: ${P.name}
 Discipline: ${DISC[P.disc].label}
-Score: ${tot}/${max} (${pct}%)
+Score: ${tot}/${max} (${pct}%)${bonusPts()?"\nSpeed bonus: +"+bonusPts()+" extra points":""}
 Stations: ${doneCount()}/${ST().length}
 ${ST().map(s=>{const r=S.res[s.id];return s.n+" "+strip(s.title).replace("Boss Level: ","")+": "+(r?Math.round(r.score/r.max*100)+"% "+"★".repeat(stars(r)):"not done")}).join("\n")}
 Date: ${new Date().toLocaleDateString("en-GB")}`;
@@ -584,7 +634,7 @@ function buildCert(pct){
     x.fillStyle="#9DBDB0";x.font="500 22px 'JetBrains Mono', monospace";x.fillText("QITAF HIGHER INSTITUTE TRAINING  ·  PROFESSIONAL QUALIFICATION PROGRAMME",W/2,185);
     x.fillStyle="#EAF3EE";x.font="900 72px Cairo, sans-serif";x.fillText(M.certTitle||"Certificate of Achievement",W/2,300);
     x.fillStyle="#9DBDB0";x.font="400 30px Tajawal, sans-serif";x.fillText("This certifies that",W/2,380);
-    x.fillStyle="#E3B95A";x.font="800 76px Cairo, sans-serif";x.fillText(P.name,W/2,475);
+    x.fillStyle="#E3B95A";let nf=76;do{x.font="800 "+nf+"px Cairo, sans-serif";nf-=2}while(nf>=40&&x.measureText(P.name).width>1300);x.fillText(P.name,W/2,475,1300);
     x.strokeStyle="rgba(227,185,90,.5)";x.lineWidth=2;x.beginPath();x.moveTo(W/2-420,505);x.lineTo(W/2+420,505);x.stroke();
     x.fillStyle="#DCEBE4";x.font="400 30px Tajawal, sans-serif";
     x.fillText(DISC[P.disc].label+" Engineer  ·  has completed "+(M.code||("Mission "+M.num))+" of Module 17, Engineering the Vision,",W/2,565);
@@ -612,5 +662,5 @@ function buildCert(pct){
 /* boot */
 document.title=(M.badge||"Mission")+" · "+(M.code||("Mission "+M.num));
 buildHud();hud();
-if(P.name&&P.disc)renderMap();else renderHome();
+BOOT=true;if(P.name&&P.disc)renderMap();else renderHome();BOOT=false;
 })();

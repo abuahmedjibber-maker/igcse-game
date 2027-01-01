@@ -224,7 +224,7 @@ window.MISSION = {
           { w: "Eng. Abdullah Al-Harbi", x: "I see it. The duct is 1,200 by 600. Could we drop it below the beam? What's the clear height under the beam, Elena?", col: "var(--mech)" },
           { w: "Ms. Elena Ruiz", x: "Bottom of beam is at plus 3.45. Ceiling level is plus 2.85, so you have 600 mm. Minus insulation, about 550.", col: "#7CC6E8" },
           { w: "Eng. Abdullah Al-Harbi", x: "Too tight with insulation. Faisal, could we pass through the beam?", col: "var(--mech)" },
-          { w: "Eng. Faisal Al-Otaibi", x: "Not at mid-span: that's the high-shear zone. I could accept an opening near the support, about 1.2 m to the east, but I need the structural designer to confirm.", col: "var(--civil)" },
+          { w: "Eng. Faisal Al-Otaibi", x: "Not near the support: that's the high-shear zone. I could accept an opening closer to mid-span, at mid-depth, about 1.2 m to the east, but I need the structural designer to confirm.", col: "var(--civil)" },
           { w: "Eng. Abdullah Al-Harbi", x: "Then let's reroute 1.2 m east. Elena, can you model that option by Thursday? I'll send the revised route today.", col: "var(--mech)" },
           { w: "Eng. Faisal Al-Otaibi", x: "Agreed. Decision: option to reroute east, subject to structural confirmation. Owners: Abdullah, Elena and me. Due Thursday.", col: "var(--civil)" }
         ],
@@ -246,10 +246,10 @@ window.MISSION = {
         { q: "How should you say the elevation 3.45 m above datum in a meeting?", o: ["“plus 3.45”", "“three hundred forty-five”", "“around three and a half, roughly”"], why: "Levels are said as “plus 3.45” so nobody confuses them with dimensions." },
         { q: "Which description lets remote people find the clash immediately?", o: ["“Level 3, grid C/4, duct versus beam B3-14.”", "“The duct near the big beam on the third floor.”", "“This one here, where my mouse is.”"], why: "Precise location: level, grid, element ID." },
         { q: "In the model dialogue, why does Faisal say “subject to structural confirmation”?", o: ["He agrees, but only on condition that the structural designer confirms", "He refuses the proposal", "He wants to delay the decision to next month"], why: "Conditional agreement keeps the meeting moving without promising what is not yet checked." },
-        { q: { civil: "Abdullah asks you to pass a duct through a beam at mid-span. What do you say?", elec: "Abdullah asks whether his duct can run through your cable tray zone at Level 3. What is the most professional answer?", mech: "The clear height under beam B3-14 is 600 mm and your duct is 600 mm deep plus insulation. What do you say?" },
-          o: { civil: ["“Not at mid-span: that's the high-shear zone. I could accept an opening near the support, subject to the structural designer.”", "“No problem, just cut it.”", "“I don't know, ask someone else.”"],
+        { q: { civil: "Abdullah asks you to pass a duct through a beam near the support. What do you say?", elec: "Abdullah asks whether his duct can run through your cable tray zone at Level 3. What is the most professional answer?", mech: "The clear height under beam B3-14 is 600 mm and your duct is 600 mm deep plus insulation. What do you say?" },
+          o: { civil: ["“Not near the support: that's the high-shear zone. I could accept an opening closer to mid-span, at mid-depth, subject to the structural designer.”", "“No problem, just cut it.”", "“I don't know, ask someone else.”"],
                elec: ["“Let me check the clearance in the federated model. Can Elena show Level 3, grid C/4, with the cable trays visible?”", "“Sure, ducts and cables can touch, it's fine.”", "“That's not my problem, it's a mechanical issue.”"],
-               mech: ["“Too tight with insulation. Could we look at rerouting or passing through the beam near the support?”", "“It fits, roughly. We'll squeeze it in on site.”", "“I'll decide on site next week.”"] },
+               mech: ["“Too tight with insulation. Could we look at rerouting, or passing through the beam away from the supports if the structural designer agrees?”", "“It fits, roughly. We'll squeeze it in on site.”", "“I'll decide on site next week.”"] },
           why: "Use precise, checkable language and propose a conditional option." },
         { q: "“The façade is only LOD 300, so the brackets aren't modelled yet.” What does this tell you?", o: ["The façade model is not detailed enough yet to check the brackets", "The façade has 300 brackets", "The façade is 300 mm thick"], why: "LOD (Level of Development) tells you how detailed and reliable an element is." },
         { q: "How does Faisal end the clash discussion?", o: ["With a decision, owners and a due date", "With “Let's think about it”", "By asking for a new meeting"], why: "Every model discussion ends with decision, owners and date: “Owners: Abdullah, Elena and me. Due Thursday.”" }
@@ -342,7 +342,7 @@ window.MISSION = {
           { disc: "civil", title: "Metro interchange update (Faisal)", parts: [
             "GREEN: Level 3 slab on track.",
             "Done: 4 of 6 slab pours complete this week.",
-            "Next: pour 5 on Sunday 14 May, pour 6 on 16 May.",
+            "Next: pour 5 on Sunday 16 May, pour 6 on 18 May.",
             "Risk: only one concrete pump available at weekends; backup pump booked.",
             "Help: Eng. Saad, could the client approve the Saturday night-work permit by Wednesday?"],
             trap: "We worked very hard this week on many things.", trapWhy: "Effort is not progress. Report what was done, with numbers." },
@@ -350,8 +350,8 @@ window.MISSION = {
             "AMBER: chiller installation at risk for May.",
             "Done: 3 of 5 chillers set on plinths and levelled.",
             "Next: chiller 4 delivery 18 May, chiller 5 on 25 May.",
-            "Risk: chiller 4 control panel failed its factory test; replacement due 14 May.",
-            "Help: Ms. Hughes, could the consultant witness the retest on 15 May?"],
+            "Risk: chiller 4 control panel failed its factory test; replacement due 13 May.",
+            "Help: Ms. Hughes, could the consultant witness the retest on 16 May?"],
             trap: "Chiller problem!!! Will explain later.", trapWhy: "Panic with no facts. State status, impact and what you need." }
         ] },
       { type: "mcq", qlabel: "Update check", items: [
@@ -435,7 +435,7 @@ window.MISSION = {
               { x: "“We'll look at the chat questions after the meeting.”", c: -8, fb: "Then the façade designer leaves without a decision." },
               { x: "(Ignore the chat. Focus on the room.)", c: -12, fb: "Remote participants become spectators. Read chat questions aloud." }
             ] },
-          { t: "Driving the decision", say: [{ w: "Eng. Faisal Al-Otaibi", x: "Rerouting 1.2 m east near the support is acceptable to me, subject to the structural designer's check." }],
+          { t: "Driving the decision", say: [{ w: "Eng. Faisal Al-Otaibi", x: "Rerouting 1.2 m east, away from the support, is acceptable to me, subject to the structural designer's check." }],
             o: [
               { x: "“Can we agree that rerouting 1.2 m east is the way forward, subject to structural confirmation? Who will own this, and by when?”", c: 14, ok: 1, fb: "Made the agreement explicit and asked for owners and a date." },
               { x: "“OK, sounds good. Next item.”", c: -8, fb: "No explicit agreement, no owner, no date. It will be discussed again next week." },

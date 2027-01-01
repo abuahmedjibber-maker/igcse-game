@@ -116,7 +116,7 @@ window.MISSION = {
           { k: "5", h: "What happens next", p: "What they will see.", ex: "“Trucks on Al-Wurud Street until March, 7 am to 5 pm only.”" }
         ] },
       { type: "model", title: "Electrical version (Noura)", eyebrow: "Model explanation",
-        text: "“We are building a small power station for the neighbourhood. It takes electricity from the main grid and makes it safe for homes, a bit like a water pressure-reducing valve. It will mean fewer power cuts. You'll see cable work on your street for about six weeks from next month.”",
+        text: "“We are building a small electricity substation for the neighbourhood. It takes electricity from the main grid and makes it safe for homes, a bit like a water pressure-reducing valve. It will mean fewer power cuts. You'll see cable work on your street for about six weeks from next month.”",
         note: "No kV, no GIS, no transformer ratings. One analogy and one practical next step." }
     ],
     startLabel: "Start climbing",
@@ -130,7 +130,7 @@ window.MISSION = {
             trap: "It is a 30,000 TR chilled-water plant with thermal energy storage and variable primary pumping.",
             trapWhy: "Pure jargon. Residents do not know what TR, thermal storage or primary pumping mean." },
           { disc: "elec", title: "Neighbourhood substation (Noura)",
-            parts: ["We are building a small power station for the neighbourhood.", "It will mean fewer power cuts.", "It takes electricity from the main grid and makes it safe for homes, a bit like a water pressure-reducing valve.", "It will supply around 25,000 people.", "You'll see cable work on your street for about six weeks from next month."],
+            parts: ["We are building a small electricity substation for the neighbourhood.", "It will mean fewer power cuts.", "It takes electricity from the main grid and makes it safe for homes, a bit like a water pressure-reducing valve.", "It will supply around 25,000 people.", "You'll see cable work on your street for about six weeks from next month."],
             trap: "It's a 132/13.8 kV GIS substation with N-1 redundancy on the outgoing feeders.",
             trapWhy: "Correct engineering, wrong audience. Save the kV ratings for the client." },
           { disc: "civil", title: "Metro interchange (Faisal)",
@@ -222,7 +222,7 @@ window.MISSION = {
         groups: [
           { h: "Showing empathy", items: ["“I can understand why you're frustrated.”", "“Thank you for telling us. This is exactly what we need to hear.”", "“If my family lived next to the site, I would feel the same.”"] },
           { h: "Making commitments", items: ["“What we can commit to from Sunday is…”", "“You will see the change by…”", "“I'll personally check this and come back to you on…”"] },
-          { h: "Being honest about limits", items: ["“I can't promise that, but I can promise…”", "“Some night work must continue, because…”", "“I don't know yet. I'll find out and let you know by Thursday.”"] }
+          { h: "Being honest about limits", items: ["“I can't promise that, but I can promise…”", "“Some night work must continue, because…”", "“I don't know yet, because the noise test isn't finished.”"] }
         ] },
       { type: "callout", tone: "bad", title: "Never say:", text: "“That's not my department”, “It's within the permit, so it's legal”, or “Calm down.”" }
     ],
@@ -245,7 +245,7 @@ window.MISSION = {
         bins: [
           { id: "emp", label: "Empathy", sub: "Before facts", col: "#A9EBC8" },
           { id: "com", label: "Commitment", sub: "Specific and realistic", col: "#E3B95A" },
-          { id: "lim", label: "Honest limits", sub: "What cannot change", col: "#7CC6E8" },
+          { id: "lim", label: "Honest limits", sub: "What you cannot change or do not know yet", col: "#7CC6E8" },
           { id: "nev", label: "Never say", sub: "Destroys trust", col: "#F2846F" }
         ],
         cards: [
@@ -257,7 +257,7 @@ window.MISSION = {
           { t: "“I'll personally check this and come back to you on the 14th.”", b: "com" },
           { t: "“I can't promise that, but I can promise…”", b: "lim" },
           { t: "“Some night work must continue, because it keeps the main road open in the day.”", b: "lim" },
-          { t: "“I don't know yet. I'll find out and let you know by Thursday.”", b: "lim" },
+          { t: "“I don't know yet, because the noise test isn't finished.”", b: "lim" },
           { t: "“Calm down.”", b: "nev" },
           { t: "“That's not my department.”", b: "nev" },
           { t: "“It's within the permit, so it's legal.”", b: "nev" }
@@ -283,10 +283,10 @@ window.MISSION = {
         src: "Source: US Centers for Disease Control and Prevention, Crisis and Emergency Risk Communication (CERC)." },
       { type: "steps", title: "The first 60 minutes after a site incident", eyebrow: "Incident communication",
         items: [
-          { k: "0–5", h: "Safety first", p: "Make the area safe, account for people, call emergency services." },
+          { k: "0–5", h: "Safety first", p: "Make the area safe, account for everyone, confirm any injuries, call emergency services." },
           { k: "5–15", h: "Notify the chain", p: "Site manager, HSE, client rep, using the emergency contact list." },
-          { k: "15–30", h: "Holding statement", p: "Approved spokesperson only: facts known, care, next update time." },
-          { k: "30–45", h: "Verify facts", p: "What happened, when, who was affected. No speculation about causes." },
+          { k: "15–30", h: "Holding statement", p: "Approved spokesperson only: facts already confirmed (such as the headcount), care, next update time." },
+          { k: "30–45", h: "Verify the rest", p: "Check the remaining details: what happened, when, who was affected. No speculation about causes." },
           { k: "45–60", h: "Update everyone", p: "Client, authorities, workers, neighbours, media: one consistent message." },
           { k: "After", h: "Investigate", p: "Root-cause investigation, lessons learned, community follow-up." }
         ],
@@ -308,7 +308,7 @@ window.MISSION = {
         slots: ["0–5 min", "5–15", "15–30", "30–45", "45–60", "After"],
         rounds: [
           { title: "10:40 · scaffold collapse on the boundary",
-            parts: ["Close the area, account for every worker, call emergency services if needed", "Call the site manager, HSE manager and Eng. Saad from the emergency contact list", "The approved spokesperson issues the holding statement", "Confirm what happened, when and who was affected; no guesses about the cause", "Send one consistent update to client, authorities, workers, neighbours and media", "Root-cause investigation, lessons learned and a follow-up visit to residents"],
+            parts: ["Close the area, account for every worker, confirm any injuries, call emergency services if needed", "Call the site manager, HSE manager and Eng. Saad from the emergency contact list", "The approved spokesperson issues the holding statement with the confirmed facts only", "Verify the remaining details of what happened and who was affected; no guesses about the cause", "Send one consistent update to client, authorities, workers, neighbours and media", "Root-cause investigation, lessons learned and a follow-up visit to residents"],
             trap: "Post your own theory about the cause on the project WhatsApp group",
             trapWhy: "Speculation spreads faster than facts. Verify first, and only the spokesperson speaks." }
         ] }
@@ -324,14 +324,14 @@ window.MISSION = {
       { type: "steps", title: "The holding statement: five sentences in 15 minutes", eyebrow: "Template",
         items: [
           { k: "1", h: "What we know", p: "Time, place, what happened.", ex: "“At about 10:40 today, a section of scaffolding fell at the WAHAT site boundary.”" },
-          { k: "2", h: "People first", p: "Injuries and safety.", ex: "“No one was injured. The area has been made safe and closed.”" },
+          { k: "2", h: "People first", p: "Injuries and safety, after the headcount is confirmed.", ex: "“No one was injured. The area has been made safe and closed.”" },
           { k: "3", h: "What we are doing", p: "Action now.", ex: "“We are working with the authorities to find out what happened.”" },
           { k: "4", h: "Care", p: "Empathy and priority.", ex: "“We understand residents' concern, and safety is our first priority.”" },
           { k: "5", h: "Next update", p: "A time, and keep it.", ex: "“We will give a further update by 14:00 today.”" }
         ] },
       { type: "model", title: "The WAHAT holding statement · Tuesday 10:55", eyebrow: "Model text",
         text: "At about 10:40 today, a section of scaffolding fell at the WAHAT site boundary. No one was injured. The area has been made safe and closed. We are working with the authorities to find out what happened. We understand residents' concern, and safety is our first priority. We will give a further update by 14:00 today.",
-        note: "Five sentences. About 60 words. Nothing unverified." },
+        note: "Five short parts. About 60 words. Nothing unverified: “No one was injured” is included only because every worker was accounted for first." },
       { type: "callout", tone: "bad", title: "Never in a holding statement:", text: "speculation about the cause · blame of any person or company · estimates of cost or delay · “no comment” · anything you have not verified. Say less, say it accurately, and update on time." }
     ],
     startLabel: "Write under pressure",
@@ -473,7 +473,7 @@ window.MISSION = {
     startLabel: "Take the hot seat",
     games: [
       { type: "boss", label: "Hot seat", title: "Community hall, 20:00 → site gate, Tuesday 11:15",
-        clock: 240, clockNote: "Two rounds in four minutes. Finishing early earns a time bonus.",
+        clock: 240, clockNote: "Two rounds in four minutes. Finishing early earns extra speed points.",
         meters: ["Your credibility", "Public trust"],
         intro: "Round 1. About 30 families are in the hall. Um Khalid stands up first.",
         criteria: [
