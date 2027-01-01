@@ -1,0 +1,28 @@
+{
+ "name": "IGCSE Learning Via Gamification",
+ "short_name": "IGCSE Game",
+ "description": "Play, challenge a friend and master Cambridge IGCSE ESL 0510 / 0511.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b1026",
+ "theme_color": "#0b1026",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
